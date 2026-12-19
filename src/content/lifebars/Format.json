@@ -1,5 +1,7 @@
 {
 	"page": {
+		"engine": "mugen",
+		"introduced_in": null,
 		"title": "MUGEN Lifebar",
 		"subtitle": "printfフォーマット",
 		"target": "",
@@ -26,6 +28,29 @@
 	"htm": "<div>ここでは参考程度に書いているので、c言語のprintfフォーマットとかで検索した方がよくわかると思います。</div><table><thead><tr><th>フォーマット</th><th>出力</th></tr></thead><tbody><tr><td>%c</td><td>１文字だけ出力する。</td></tr><tr><td>%d</td><td>10進整数 (符号付)で出力する。</td></tr><tr><td>%e</td><td>浮動小数点数 (指数形式)で出力する。</td></tr><tr><td>%f</td><td>浮動小数点数 (小数形式)で出力する。</td></tr><tr><td>%g</td><td>浮動小数点数で出力する。</td></tr><tr><td>%i</td><td>%dと同じ？で出力する。</td></tr><tr><td>%n</td><td>バグが発生しやすい、危険なので使用しないでください。詳しく知りたい方は、「%nバグ」で検索してください。</td></tr><tr><td>%o</td><td>8進整数</td></tr><tr><td>%p</td><td>アドレスを16進数で出力する。</td></tr><tr><td>%s</td><td>文字列を出力する。</td></tr><tr><td>%u</td><td>10進整数 (符号無)で出力する。</td></tr><tr><td>%x</td><td>16進整数で出力する。</td></tr><tr><td>%%</td><td>%を出力する。</td></tr></tbody></table><div>フォーマット指定子の補足細かい補足<ul><li>TextでLayerNoを使用すると表示されない？</li><li>MidでTextは見えないかもしれない</li><li>Frontだとかけて見える可能性あり</li><li>PowerBarではテキストは使用できない</li><li>フォーマット指定子は複数指定できる。想定以上書いた場合は、何の値が書き込まれるかは謎。</li>%c,%s,%p,%nはMUGENが落ちる原因になりやすいので、取り扱いには注意。</ul></div><div>[補足]基本的にライフバーで、フォーマット指定子が利用できるのは、[Combo]の「Text.Text, team1.Text.Text, team2.Text.Text」[Round]の「round.default.text, win.text, win2.text」</div>",
 
 	"quote": [
-		{"title": " - ", "url": ""}
+		{"title": " - ", "url": ""},
+		{
+			"id": "fight-def",
+			"title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+			"url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L275-L291",
+			"source_type": "source_code"
+		}
+	],
+	"lifebar": {
+		"kind": "guide",
+		"topic": "guides",
+		"summary": "メッセージに数値や文字列を埋め込むための書式指定子を調べます。"
+	},
+	"notes": [
+		{
+			"kind": "limitation",
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"content": "[Combo] の Team1.Text.Text では、同梱例のコメントでヒット数を表す %i が紹介されています。以下の表は printf の参考資料です。各欄で使える指定子は個別に確認してください。"
+		}
 	]
 }

@@ -1,0 +1,129 @@
+{
+  "id": "lifebar-guides",
+  "documents": [
+    {
+      "collection": "lifebars",
+      "name": "Format",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "guide",
+            "topic": "guides",
+            "summary": "メッセージに数値や文字列を埋め込むための書式指定子を調べます。"
+          }
+        },
+        {
+          "path": [
+            "notes"
+          ],
+          "value": [
+            {
+              "kind": "limitation",
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "content": "[Combo] の Team1.Text.Text では、同梱例のコメントでヒット数を表す %i が紹介されています。以下の表は printf の参考資料です。各欄で使える指定子は個別に確認してください。"
+            }
+          ]
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L275-L291",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "MakeFont",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "guide",
+            "topic": "guides",
+            "summary": "画像と文字の対応表を用意して、ライフバー用の .fnt フォントを作ります。"
+          }
+        },
+        {
+          "path": [
+            "notes"
+          ],
+          "value": [
+            {
+              "kind": "compatibility",
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "content": "この記事では従来の .fnt 形式を扱います。1.0 RC1 で導入された新しいフォント形式は手順が異なります。"
+            }
+          ]
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "history-rc1",
+            "title": "M.U.G.E.N 1.0 RC1 更新履歴",
+            "url": "/MUGEN/document/Official/1.0/history.html#version-1-0-rc1",
+            "source_type": "official_history"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    }
+  ]
+}

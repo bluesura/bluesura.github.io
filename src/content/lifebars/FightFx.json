@@ -1,5 +1,7 @@
 {
 	"page": {
+		"engine": "mugen",
+		"introduced_in": "mugen-1.0-rc6",
 		"title": "MUGEN Lifebar",
 		"subtitle": "[FightFx]",
 		"target": "",
@@ -33,6 +35,54 @@
 		{"title": "Cabbit007's LifeBar Tutorial - RANDOM SELECT", "url": "https://docs.google.com/viewer?a=v&q=cache:wk0WfSKcE1UJ:moogen.piiym.net/files/LifeBar_tutorial.doc+&hl=ja&gl=jp&pid=bl&srcid=ADGEESjMMLACx97cJMbe_PLaOB4LIuGXjLUNCCX1oBR6A31VtVR1MH9gRGgTR-gQP9aDqukKTvHoFMgSgdkWv_6LmQZxnMwFH3e8ylyHvzVehxlEv5NQ1sDesHoDQPK2ABxZxR4F0Spl&sig=AHIEtbR4dlMgJl-_ZzZAvDxFlEzHe3WnDA"},
 		{"title": "ごろごろむ", "url": "http://gorogorom.blog44.fc2.com/"},
 		{"title": "新Mugenについて - 気まぐれ猫", "url": "http://page.freett.com/mugen_m3/NewMugen-3.html#2-5"},
-		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"}
+		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"},
+		{
+			"id": "fight-def",
+			"title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+			"url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L36-L37",
+			"source_type": "source_code"
+		},
+		{
+			"id": "history-rc6",
+			"title": "M.U.G.E.N 1.0 RC6 更新履歴",
+			"url": "/MUGEN/document/Official/1.0/history.html#version-1-0-rc6",
+			"source_type": "official_history"
+		}
+	],
+	"lifebar": {
+		"kind": "section",
+		"topic": "resources",
+		"summary": "共通エフェクトの表示倍率を調整します。",
+		"example": {
+			"description": "[Files] で指定した共通エフェクトを等倍で使う例です。",
+			"code": [
+				"[FightFx]",
+				"Scale = 1"
+			],
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"source": "fight-def"
+		}
+	},
+	"notes": [
+		{
+			"kind": "version_change",
+			"at": "mugen-1.0-rc6",
+			"change": "added",
+			"content": "[FightFx] に共通エフェクト用の Scale が追加されました。表示部品の Scale と異なり、倍率を1つ指定します。",
+			"evidence": {
+				"status": "confirmed",
+				"basis": [
+					"official_history"
+				],
+				"source_refs": [
+					"history-rc6"
+				]
+			}
+		}
 	]
 }

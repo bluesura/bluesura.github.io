@@ -1,0 +1,253 @@
+{
+  "id": "lifebar-portraits",
+  "documents": [
+    {
+      "collection": "lifebars",
+      "name": "Face",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "portraits",
+            "summary": "通常対戦の顔画像を選び、画面上の位置を決めます。",
+            "example": {
+              "description": "各キャラクターの SFF にある小ポートレート（9000, 0）を使います。",
+              "code": [
+                "[Face]",
+                "P1.Pos = 4, 12",
+                "P1.Face.Spr = 9000, 0",
+                "P2.Pos = 316, 12",
+                "P2.Face.Spr = 9000, 0"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L158-L171",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "SimulFace",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "portraits",
+            "summary": "タッグ戦で4人の顔画像の大きさと位置を調整します。",
+            "example": {
+              "description": "4人の顔画像をそれぞれ元の60%の大きさで表示します。",
+              "code": [
+                "[Simul Face]",
+                "P1.Face.Scale = 0.6, 0.6",
+                "P2.Face.Scale = 0.6, 0.6",
+                "P3.Face.Scale = 0.6, 0.6",
+                "P4.Face.Scale = 0.6, 0.6"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L173-L201",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "TurnsFace",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "portraits",
+            "summary": "チーム戦で出場中のキャラクターと控えメンバーの顔画像を並べます。",
+            "example": {
+              "description": "控えメンバーの顔画像を左右の端から内側へ並べる例です。",
+              "code": [
+                "[Turns Face]",
+                "P1.Teammate.Pos = 2, 48",
+                "P1.Teammate.Spacing = 14, 0",
+                "P2.Teammate.Pos = 318, 48",
+                "P2.Teammate.Spacing = -14, 0"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L203-L234",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "SimulLifeBar",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "gauges",
+            "summary": "タッグ戦の体力ゲージを P1・P3 と P2・P4 の組で配置します。",
+            "example": {
+              "description": "P3 と P4 のゲージを味方のゲージから6だけ下に置きます。",
+              "code": [
+                "[Simul LifeBar]",
+                "P1.Pos = 144, 12",
+                "P2.Pos = 176, 12",
+                "P3.Pos = 144, 18",
+                "P4.Pos = 176, 18"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L63-L97",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    }
+  ]
+}

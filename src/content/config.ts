@@ -1,6 +1,6 @@
 // src/content/config.ts
 
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { createDocumentSchema } from '../lib/mugen/schema.mjs';
 import registry from '../data/engine-versions.json';
 
@@ -19,9 +19,7 @@ const triggerCollection = defineCollection({
 // LifebarのJSONコレクションを定義し、エクスポートする
 export const lifebarsCollection = defineCollection({
   type: 'data',
-  schema: z.object({
-    group: z.string().optional(), // groupプロパティは任意
-  }).passthrough(),
+  schema: createDocumentSchema('lifebars', registry),
 });
 
 // 定義したコレクションをAstroに登録

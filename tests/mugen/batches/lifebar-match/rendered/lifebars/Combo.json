@@ -1,0 +1,52 @@
+{
+  "text": "[Combo] ライフバー > コンボヒット数の表示設定 | 実装されたバージョン: 2002.04.14 [Combo]の設定は、MUGEN 1.0(MUGEN RC)以上では、WinMugenとは仕様が違います。なので、作成するときは注意してください。またここでは、背景画像が多分表示できません。なので、ちょっと表示したいよという人はここを読んでみてください。設定可能なパラメータ一覧[Combo];WinMugenPos = , Start.X = Counter.Font = , ,Counter.Offset = ,Counter.LayerNo = Counter.Scale = ,Counter.Shake = Text.Text = Text.Font = , ,Text.Offset = ,Text.LayerNo = Text.Scale = ,DisplayTime = ;MugenRC;チーム１(P1,P3)Team1.Pos = ,Team1.Start.X = Team1.Counter.Font = , ,Team1.Counter.Shake = Team1.Text.Text = Team1.Text.Font = , ,Team1.Text.Offset = ,Team1.DisplayTime = ;チーム２(P2,P4)Team2.Pos = ,Team2.Start.X = Team2.Counter.Font = , ,Team2.Counter.Shake = Team2.Text.Text = Team2.Text.Font = , ,Team2.Text.Offset = ,Team2.DisplayTime = パラメーターStart.X = x座標 (整数) ヒットカウンター表示を画面外へ隠すためのx座標を指定します。Start.Xはposのx値より小さくしないといけません。しなかった場合、コンボの表示が消えなくなります。使用例: pos = 100, 0Start.X = 1010に表示されて100まで動き、しばらくしてから10に向かってスライドアウトします。Counter.Shake = フラグ(1 or 0) (0か1) カウンターを揺らすかどうか指定します。1で文字が揺れ、0は揺れません。省略された場合は、0となります。揺れるのはあくまで数字だけで、表示された文字は揺れません。Text.Text = 文字列 (文字列) コンボしたときに表示する文字列を指定します。フォーマット指定子も使えますが、ここで使用すると誤作動を起こす可能性があります。使用例:WinMugenMugenRCText.Text = Combo!「（コンボ数） Combo!」と表示されます。Team1.Text.Text = \"COMBO!\"「（コンボ数） Combo!」と表示されます。DisplayTime = 表示時間 (整数) コンボカウンターが表示されている時間を指定します。単位はもちろんフレーム。使用例:displaytime = 6060フレーム（1秒）の間、コンボカウンターが表示されています。Pos = x座標, y座標 (整数, 整数) 表示開始位置を設定します。Pos=30,30した場合、基準点が上の画像のように右下へ30ピクセルずつ移動した場所に設定されます。Font = FontNo, FontBank, AlignMt(-1,0,1)【省略可】 (整数, 整数, 整数) ここではフォントを指定して、文字を表示することができます。ただし、counterではtextは使用できません。Fontは、メイン要素です。メイン要素は１つしか設定できないので注意してください。また、場所によって、フォーマット指定子が使用できます。FontNoは[Files]で宣言したfont3=などの数字の部分です。FontBankはフォントで使われているColorBankのことです。簡単にいえば、フォントで別のカラーが設定されていれば別の色に変更できます。なので、基本0で大丈夫だと思います。AlignMtはテキストの配置を数字で表したものです。1は左詰・0は中央揃え・-1は右詰になります。textの文字列はMUGEN RC以外では、日本語は文字化けします。fontとtext文章使用例:WinMugenMugenRC P1.BG0.Font = 1, 0, 0 P1.BG0.Text = waruiNe! font1の0 Colorで中央揃えにwaruiNe!を表示します。 P1.BG0.Font = 1, 0, 0 P1.BG0.Text = \"悪いね☆\" font1の0 Colorで中央揃えに 悪いね☆を表示します。Offset = x座標, y座標 (整数, 整数) posで設定した値を基準点として、Anim,Spr,Fontの表示位置を決めます。省略時、値はデフォルトで0,0となっています。使用例:P1.BG0.Offset = 160, 120bg0の表示位置がP1.Posで決まった基準点から右に160ピクセル・下に120ピクセルになります。LayerNo = No (整数) spr,anim,fontの要素をどのレイヤーに表示するか指定します。LayerNo = 0背景より前～プレイヤーより奥に表示。なので、背景を上書きするキャラで見えなくなるので注意。LayerNo = 1プレイヤーより前～前景(StageでLayerNo=1に設定されたプレイヤーより手前に表示される背景)より奥に表示されます。LayerNo = 2もはや邪魔するものはなし。なので、基本的には2を使用することをお勧めします。使用例:P1.BG0.LayerNo = 2p1のbg0のspr,animまたはfontはレイヤー2に表示されます。・LifeBarとcharacterの表示順序赤がLayerNo=0でSprPriority=-5のものより、後に表示される。緑がLayerNo=1でOnTop=1のものより、奥に表示される。青がLayerNo=2で完全に手前に表示・LifeBarとStageLayerNoの表示順序手前 LifeBar2 > Stage1 > LifeBar1 > LifeBar0 > Stage0背景Scale = XScale, YScale (浮動小数点数, 浮動小数点数) sprやanimの表示される倍率を指定します。ひとつ注意点があってfont関連でのscaleはWinMugenではサポートされていません、MUGENRCから使用可能です。マイナスの値は、反転したような状態になります。倍率は、画像・環境の考慮なしで、だいたい-1070000～1070000ぐらいまでいけました。どうでもいいことですが、変わるのは画像の大きさなので、座標とか注意してね！使用例:P1.BG0.Scale = 0.5やP1.BG0.Scale = .5（0．の0は省略できます。）p1のbg0のsprまたはanimは0.5倍で表示されます。引用記事Cabbit007's LifeBar Tutorial - RANDOM SELECTごろごろむ新Mugenについて - 気まぐれ猫2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫 公開日:2008.06.05 | 最終更新日:2015.10.09 Home > MUGEN Lifebar",
+  "sections": [
+    "SampleCode",
+    "Parameter",
+    "Quote"
+  ],
+  "links": [
+    {
+      "text": "ここ",
+      "href": "./MakeFont.html#apply"
+    },
+    {
+      "text": "フォーマット指定子",
+      "href": "./Format.html"
+    },
+    {
+      "text": "[Files]",
+      "href": "./Files.html"
+    },
+    {
+      "text": "Cabbit007's LifeBar Tutorial - RANDOM SELECT",
+      "href": "https://docs.google.com/viewer?a=v&q=cache:wk0WfSKcE1UJ:moogen.piiym.net/files/LifeBar_tutorial.doc+&hl=ja&gl=jp&pid=bl&srcid=ADGEESjMMLACx97cJMbe_PLaOB4LIuGXjLUNCCX1oBR6A31VtVR1MH9gRGgTR-gQP9aDqukKTvHoFMgSgdkWv_6LmQZxnMwFH3e8ylyHvzVehxlEv5NQ1sDesHoDQPK2ABxZxR4F0Spl&sig=AHIEtbR4dlMgJl-_ZzZAvDxFlEzHe3WnDA"
+    },
+    {
+      "text": "ごろごろむ",
+      "href": "http://gorogorom.blog44.fc2.com/"
+    },
+    {
+      "text": "新Mugenについて - 気まぐれ猫",
+      "href": "http://page.freett.com/mugen_m3/NewMugen-3.html#2-5"
+    },
+    {
+      "text": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫",
+      "href": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"
+    },
+    {
+      "text": "Home",
+      "href": "/"
+    },
+    {
+      "text": "MUGEN Lifebar",
+      "href": "./"
+    }
+  ],
+  "media": [
+    "/images/Lifebar/pos.png",
+    "/images/Lifebar/offset.jpg",
+    "/images/Lifebar/layerno.gif"
+  ],
+  "code": []
+}

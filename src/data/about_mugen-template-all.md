@@ -1,5 +1,13 @@
 # MUGEN ドキュメントJSONテンプレート仕様ガイド (改訂版)
 
+### Lifebar の設定・解説
+
+`src/content/lifebars/` では旧フィールドを保持し、`page.engine` は `mugen`、`page.introduced_in` は根拠のあるビルド ID または `null` とします。[Lifebar の移行記録](../../docs/mugen-document-schema/LIFEBAR.md) に対象範囲と検証手順があります。
+
+- `lifebar.kind` は `section`（fight.def の設定）または `guide`（`htm` の解説）です。`lifebar.topic` は `resources`、`gauges`、`portraits`、`names`、`match`、`guides` のいずれかです。解説には `guides` を使います。`lifebar.summary` は一覧と本文冒頭に共用する短い説明です。
+- 設定には `lifebar.example` が必須です。`description` に目的・前提、`environment` にエンジンと対象系列、`source` に公開する `quote[].id`、`code` に改行ごとの文字列配列を指定します。先頭行は `group` と同じ見出し、以降は値の入った設定行です。解説では BeginAction に限り番号付き見出しと5項目のフレーム行を使えます。
+- `sample_code.code` の旧書式は閲覧用です。コピー対象は `lifebar.example.code` のみです。項目名を従来のアンカーとして使います。解説に残る空の `parameter` は表示しません。
+
 > 統合レビュー後の追加仕様は [公開項目と StateDef](../../docs/mugen-document-schema/INTEGRATION_REVIEW.md) を参照してください。旧フィールドと内部資料は引き続き保持します。
 
 ### StateDef の姿勢指定

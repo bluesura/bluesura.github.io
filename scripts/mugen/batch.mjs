@@ -14,7 +14,7 @@ export function loadPlan(batch, directory = root) {
   assert.ok(plan.documents.length > 0 && plan.documents.length <= 5, 'Keep batches to 1–5 reviewed documents.');
   const seen = new Set();
   for (const entry of plan.documents) {
-    assert.ok(['state-controllers', 'triggers'].includes(entry.collection));
+    assert.ok(['state-controllers', 'triggers', 'lifebars'].includes(entry.collection));
     assert.match(entry.name, /^[A-Za-z][A-Za-z0-9]*$/);
     assert.ok(!seen.has(entry.name), `Duplicate target: ${entry.name}`);
     seen.add(entry.name);

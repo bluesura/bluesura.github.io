@@ -2,10 +2,17 @@
 // src/pages/MUGEN/document/Lifebar/index.astro
 
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { lifebarHeading, lifebarTopics } from '../../../../lib/mugen/lifebar.mjs';
 
 const pageTitle = "Lifebar Reference";
-const pageSubtitle = "ライフバー全般 Tips";
-const description = "MUGENのLifebar（ライフバー）設定に関する全般的なTipsやメモです。";
+const pageSubtitle = "ライフバー設定リファレンス";
+const description = "MUGENの fight.def で設定するゲージ、顔画像、名前、試合の進行と、素材の作り方を調べられます。";
+const entries = await getCollection('lifebars');
+const topics = Object.entries(lifebarTopics).map(([id, label]) => ({
+  id, label,
+  pages: entries.filter(entry => entry.data.lifebar?.topic === id).sort((a, b) => a.id.localeCompare(b.id, 'en')),
+})).filter(topic => topic.pages.length);
 ---
 <BaseLayout
   pageTitle={pageTitle}
@@ -14,7 +21,7 @@ const description = "MUGENのLifebar（ライフバー）設定に関する全�
   url={Astro.url}
 >
   <div id="main-inner">
-    <article class="entry hentry mugen-document">
+    <article class="entry hentry mugen-document lifebar-document">
       <header class="entry-header">
         <div class="entry-title">
           <h1>{pageSubtitle}</h1>
@@ -22,9 +29,25 @@ const description = "MUGENのLifebar（ライフバー）設定に関する全�
       </header>
 
       <div class="entry-content">
-        <div class="section">
-          
-          {/* ここに移植したいHTMLコンテンツを直接記述します */}
+        <p>{description}</p>
+        <nav class="document-nav" aria-label="ライフバーの目次">
+          {topics.map(topic => <a href={'#' + topic.id}>{topic.label}</a>)}
+          <a href="#Tips">全般 Tips</a>
+        </nav>
+        {topics.map(topic => <section id={topic.id}>
+          <h2>{topic.label}</h2>
+          <ul class="lifebar-index">
+            {topic.pages.map(({ id, data }) => <li>
+              <a href={'/MUGEN/document/Lifebar/' + id + '.html'}>
+                <strong>{lifebarHeading(data)}</strong>
+                <span>{data.lifebar.summary}</span>
+              </a>
+            </li>)}
+          </ul>
+        </section>)}
+        <div class="section lifebar-body" id="Tips">
+          <h2>ライフバー全般 Tips</h2>
+          <p class="supplement">以前のバージョンを対象とした制作メモです。「最新版」などの表記は執筆当時のものです。</p>
           <h2>ライフバーの数値化</h2>
           <p>ライフバー側では無理だと思われます。キャラクター側でExplodなどを使って、表示しないと無理です。</p>
           

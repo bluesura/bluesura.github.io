@@ -1,5 +1,7 @@
 {
 	"page": {
+		"engine": "mugen",
+		"introduced_in": null,
 		"title": "MUGEN Lifebar",
 		"subtitle": "[SimulFace]",
 		"target": "",
@@ -210,6 +212,34 @@
 		{"title": "Cabbit007's LifeBar Tutorial - RANDOM SELECT", "url": "https://docs.google.com/viewer?a=v&q=cache:wk0WfSKcE1UJ:moogen.piiym.net/files/LifeBar_tutorial.doc+&hl=ja&gl=jp&pid=bl&srcid=ADGEESjMMLACx97cJMbe_PLaOB4LIuGXjLUNCCX1oBR6A31VtVR1MH9gRGgTR-gQP9aDqukKTvHoFMgSgdkWv_6LmQZxnMwFH3e8ylyHvzVehxlEv5NQ1sDesHoDQPK2ABxZxR4F0Spl&sig=AHIEtbR4dlMgJl-_ZzZAvDxFlEzHe3WnDA"},
 		{"title": "ごろごろむ", "url": "http://gorogorom.blog44.fc2.com/"},
 		{"title": "新Mugenについて - 気まぐれ猫", "url": "http://page.freett.com/mugen_m3/NewMugen-3.html#2-5"},
-		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"}
-	]
+		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"},
+		{
+			"id": "fight-def",
+			"title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+			"url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L173-L201",
+			"source_type": "source_code"
+		}
+	],
+	"lifebar": {
+		"kind": "section",
+		"topic": "portraits",
+		"summary": "タッグ戦で4人の顔画像の大きさと位置を調整します。",
+		"example": {
+			"description": "4人の顔画像をそれぞれ元の60%の大きさで表示します。",
+			"code": [
+				"[Simul Face]",
+				"P1.Face.Scale = 0.6, 0.6",
+				"P2.Face.Scale = 0.6, 0.6",
+				"P3.Face.Scale = 0.6, 0.6",
+				"P4.Face.Scale = 0.6, 0.6"
+			],
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"source": "fight-def"
+		}
+	}
 }

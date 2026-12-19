@@ -4,10 +4,12 @@ import { documents, pathFromRoot } from './files.mjs';
 import { isCnsLiteral } from '../../src/lib/mugen/defaults.mjs';
 import { effectiveParameters } from '../../src/lib/mugen/parameters.mjs';
 import { isPublicNote, publicTemplate, questionExtras } from '../../src/lib/mugen/normalize.mjs';
+import { lifebarParameters } from '../../src/lib/mugen/lifebar.mjs';
 
 const rows = documents().map(({ path, url, collection, data }) => {
-  const inScope = data.category === 'state' || data.category === 'statetype' || collection === 'triggers';
-  const parameters = data.parameter_set === 'statedef' ? effectiveParameters(data) : data.parameter ?? [];
+  const isLifebar = collection === 'lifebars';
+  const inScope = data.category === 'state' || data.category === 'statetype' || collection === 'triggers' || isLifebar;
+  const parameters = isLifebar ? lifebarParameters(data) : data.parameter_set === 'statedef' ? effectiveParameters(data) : data.parameter ?? [];
   const mapped = new Set((data.notes ?? []).map(note => note.legacy_index));
   const unresolved = [];
   const internalNotes = [];
@@ -26,12 +28,13 @@ const rows = documents().map(({ path, url, collection, data }) => {
   const reviewed = [], undisplayed = [];
   if (inScope && data.sample_code?.code?.length) {
     reviewed.push('sample_code');
-    if (!publicTemplate(data).length) undisplayed.push('sample_code');
+    if (!isLifebar && !publicTemplate(data).length) undisplayed.push('sample_code');
   }
   if (inScope) for (const [index, item] of (data.qanda ?? []).entries()) {
     const { comment, references } = questionExtras(item);
     for (const key of Object.keys(item)) {
       if (['q', 'a', 'visibility', 'hide_legacy'].includes(key)) continue;
+      if (isLifebar && ((key === 'c' && !item.c?.trim()) || (key === 'r' && !item.r?.some(ref => ref.title || ref.url)))) continue;
       const field = `qanda/${index}/${key}`;
       reviewed.push(field);
       if (key === 'c' && comment) continue;
@@ -44,7 +47,8 @@ const rows = documents().map(({ path, url, collection, data }) => {
   }
   return {
     path, url, collection, category: data.category ?? 'lifebar',
-    stage: !inScope ? 'outside_current_migration' : data.page.engine ? 'v2_additions_present' : 'legacy',
+    stage: !inScope ? 'outside_current_migration' : data.page.engine && (!isLifebar || data.lifebar) ? 'v2_additions_present' : 'legacy',
+    ...(isLifebar && { kind: data.lifebar?.kind, copy_example: !!data.lifebar?.example }),
     parameters: parameters.length,
     structured_defaults: parameters.filter(p => p.default !== undefined).length,
     literal_default_candidates: !inScope ? [] : parameters.flatMap((p, index) => p.default === undefined && p.parameter_type !== 'required' && isCnsLiteral(p.default_value?.join(', ') ?? '') ? [index] : []),

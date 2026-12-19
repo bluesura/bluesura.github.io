@@ -1,0 +1,253 @@
+{
+  "id": "lifebar-names",
+  "documents": [
+    {
+      "collection": "lifebars",
+      "name": "Name",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "names",
+            "summary": "通常対戦のキャラクター名の位置とフォントを指定します。",
+            "example": {
+              "description": "[Files] の Font3 を使い、1P側は左揃え、2P側は右揃えで表示します。",
+              "code": [
+                "[Name]",
+                "P1.Pos = 16, 10",
+                "P1.Name.Font = 3, 0, 1",
+                "P2.Pos = 304, 10",
+                "P2.Name.Font = 3, 0, -1"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L237-L243",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "SimulName",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "names",
+            "summary": "タッグ戦で4人分の名前を配置します。",
+            "example": {
+              "description": "P1 と P2 の名前を外側、P3 と P4 を中央寄りに置きます。",
+              "code": [
+                "[Simul Name]",
+                "P1.Pos = 16, 10",
+                "P2.Pos = 304, 10",
+                "P3.Pos = 136, 10",
+                "P4.Pos = 184, 10"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L245-L253",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "TurnsName",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "names",
+            "summary": "チーム戦で出場中のキャラクター名を表示します。",
+            "example": {
+              "description": "チーム戦用の名前に [Files] の Font3 を割り当てます。",
+              "code": [
+                "[Turns Name]",
+                "P1.Pos = 16, 9",
+                "P1.Name.Font = 3, 0, 1",
+                "P2.Pos = 304, 9",
+                "P2.Name.Font = 3, 0, -1"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L255-L261",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "TurnsLifeBar",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "gauges",
+            "summary": "チーム戦で出場中の2人の体力ゲージを配置します。",
+            "example": {
+              "description": "チーム戦のゲージに、通常対戦と同じ幅の画像を使う例です。",
+              "code": [
+                "[Turns LifeBar]",
+                "P1.Pos = 144, 14",
+                "P1.Range.X = 0, -127",
+                "P2.Pos = 176, 14",
+                "P2.Range.X = 0, 127"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L102-L120",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    }
+  ]
+}

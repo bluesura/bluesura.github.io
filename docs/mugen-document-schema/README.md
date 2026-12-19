@@ -17,6 +17,7 @@ When implementation begins, update the active source, schema, renderer, and thes
 - `ADOPTION.md` — implemented optional v2 additions, precedence rules, registry IDs, and checks.
 - `STATUS.md` — migration progress and unresolved specifications.
 - `INTEGRATION_REVIEW.md` — review of the 37 pages with legacy supplements and templates, URL repairs and StateDef adoption.
+- `LIFEBAR.md` — fight.def examples, display element defaults, guide pages and the 19 Lifebar baselines.
 - `MIGRATION_LEDGER.md` — field correspondence, retained uncertainty, and the next rollout gate.
 - `BATCH_MIGRATION.md` — reviewed small-batch plans, snapshot capture, dry-run/apply commands, and completed batches.
 - `EDITORIAL_GUIDE.md` — correct parameter labels/descriptions while retaining the original text and internal evidence.

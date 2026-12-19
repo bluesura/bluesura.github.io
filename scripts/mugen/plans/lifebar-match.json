@@ -1,0 +1,227 @@
+{
+  "id": "lifebar-match",
+  "documents": [
+    {
+      "collection": "lifebars",
+      "name": "Time",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "match",
+            "summary": "残り時間の表示位置と、カウントが1減るまでのフレーム数を設定します。",
+            "example": {
+              "description": "[Files] の Font2 で残り時間を中央に表示し、60フレームで1カウント進めます。",
+              "code": [
+                "[Time]",
+                "Pos = 160, 24",
+                "Counter.Font = 2, 0, 0",
+                "FramesPerCount = 60"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "notes"
+          ],
+          "value": [
+            {
+              "kind": "behavior",
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "content": "同梱例でのキー名は framespercount です。旧資料の FrameSperCount も同じ綴りです。"
+            }
+          ]
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L264-L272",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "Combo",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "match",
+            "summary": "連続ヒット数とメッセージをチームごとに表示します。",
+            "example": {
+              "description": "1P側にヒット数と「Hits!」を表示します。[Files] の Font1 と Font2 を使用します。",
+              "code": [
+                "[Combo]",
+                "Team1.Pos = 12, 80",
+                "Team1.Start.X = -40",
+                "Team1.Counter.Font = 2, 4, 1",
+                "Team1.Text.Text = Hits!",
+                "Team1.Text.Font = 1, 0, 1",
+                "Team1.DisplayTime = 80"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "notes"
+          ],
+          "value": [
+            {
+              "kind": "compatibility",
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "content": "同梱例では Team1. と Team2. を付けて両チームを個別に設定します。旧資料の WinMugen 用の欄とは書式が異なります。"
+            }
+          ]
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L275-L291",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "WinIcon",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "match",
+            "summary": "勝利マークの起点、間隔と、数値表示に切り替わる上限を設定します。",
+            "example": {
+              "description": "左右の勝利マークを中央へ向けて12ずつずらす例です。",
+              "code": [
+                "[WinIcon]",
+                "P1.Pos = 32, 44",
+                "P1.IconOffset = 12, 0",
+                "P2.Pos = 288, 44",
+                "P2.IconOffset = -12, 0",
+                "UseIconUpTo = 4"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L408-L447",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    }
+  ]
+}

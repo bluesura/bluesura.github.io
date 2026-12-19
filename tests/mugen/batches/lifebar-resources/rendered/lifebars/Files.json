@@ -1,0 +1,28 @@
+{
+  "text": "[Files] ライフバー > ライフバーで使用する各種ファイルの指定 | 実装されたバージョン: 2002.04.14 どのsff,snd,fnt,airファイルを読み込みか設定します。ディレクトリは以下の順序でチェックされます。:現在fight.def（system.defで選択したもの）が置かれているディレクトリdata/MUGEN本体が置かれているディレクトリ設定可能なパラメータ一覧[Files]Sff = Fight.SffSnd = Fight.SndFont1 = Font2 = Font3 = Font4 = Font5 = Font6 = Font7 = Font8 = Font9 = FightFx.Sff = FightFx.sffFightFx.Air = FightFx.airCommon.Snd = Common.snd;*Font以外の設定項目は必ず書いてください。エラーになります。パラメーターSff = sffファイル名 (文字列) spr・[Begin Action]などで使用するものをここで設定します。パラメータ指定例:sff = fight.sfffight.sffを読み込んできます。Snd = sndファイル名 (文字列) sndで使用するためのものをここで設定します。使用例:snd = fight.sndfight.sndを読み込んできます。Font【FontNumber】 = fontファイル名 (文字列) [Files]には0～9までの最大10個のfontが指定できます。10個以上指定した場合MUGENがクラッシュすると書かれてましたがよくわかりません。なので、0は使用しない方が良いかもしれないです。ここで指定されたfontはsystem.def内に書かれたものとは違います。フォントは、次の順序でディレクトリを検索します:system.defのfight=で指定した同一ディレクトリMUGEN本体が置かれているディレクトリ(ここにオリジナルのフォントを入れることを推奨しません)data/(ここにオリジナルのフォントを入れることを推奨しません)font/使用例:font1 = font/jg.fntfont2 = font/num1.fntfont3 = font/name1.fntFightfx.Sff = sffファイル名 (文字列) MUGENで使用したいヒットスパークのスプライトファイルを指定します。使用例:fightfx.sff = fightfx.sfffightfx.sffが読み込まれます。Fightfx.Air = airファイル名 (文字列) MUGENで使用したいヒットスパークのAIRファイルを指定します。使用例:fightfx.air = fightfx.airfightfx.airが読み込まれます。Common.Snd = sndファイル名 (文字列) MUGENで使用したい効果音（攻撃・ガードとか）のSNDファイルを指定します。使用例:common.snd = common.sndcommon.sndが読み込まれます。引用記事Cabbit007's LifeBar Tutorial - RANDOM SELECTごろごろむ 公開日:2008.06.05 | 最終更新日:2015.10.09 Home > MUGEN Lifebar",
+  "sections": [
+    "SampleCode",
+    "Parameter",
+    "Quote"
+  ],
+  "links": [
+    {
+      "text": "Cabbit007's LifeBar Tutorial - RANDOM SELECT",
+      "href": "https://docs.google.com/viewer?a=v&q=cache:wk0WfSKcE1UJ:moogen.piiym.net/files/LifeBar_tutorial.doc+&hl=ja&gl=jp&pid=bl&srcid=ADGEESjMMLACx97cJMbe_PLaOB4LIuGXjLUNCCX1oBR6A31VtVR1MH9gRGgTR-gQP9aDqukKTvHoFMgSgdkWv_6LmQZxnMwFH3e8ylyHvzVehxlEv5NQ1sDesHoDQPK2ABxZxR4F0Spl&sig=AHIEtbR4dlMgJl-_ZzZAvDxFlEzHe3WnDA"
+    },
+    {
+      "text": "ごろごろむ",
+      "href": "http://gorogorom.blog44.fc2.com/"
+    },
+    {
+      "text": "Home",
+      "href": "/"
+    },
+    {
+      "text": "MUGEN Lifebar",
+      "href": "./"
+    }
+  ],
+  "media": [],
+  "code": []
+}

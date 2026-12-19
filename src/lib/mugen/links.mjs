@@ -10,7 +10,6 @@ const aliases = new Map([
   ['./../Trigger/Pi.html', './../Trigger/PI.html'],
   ['./../Trigger/GetHitVar(hitshaketime).html', './../Trigger/GetHitVar.html#Parameter'],
   ['./../Trigger/GetHitVar(hittime).html', './../Trigger/GetHitVar.html#Parameter'],
-  ['./Round.html#RoundState', '../Trigger/RoundState.html#RoundState'],
 ]);
 
 export function referenceUrl(url) {

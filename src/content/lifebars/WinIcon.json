@@ -1,5 +1,7 @@
 {
 	"page": {
+		"engine": "mugen",
+		"introduced_in": null,
 		"title": "MUGEN Lifebar",
 		"subtitle": "[WinIcon]",
 		"target": "",
@@ -344,6 +346,35 @@
 		{"title": "ごろごろむ", "url": "http://gorogorom.blog44.fc2.com/"},
 		{"title": "新Mugenについて - 気まぐれ猫", "url": "http://page.freett.com/mugen_m3/NewMugen-3.html#2-5"},
 		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"},
-		{"title": "2010/11/25 (Thu) fight.def基礎知識その２ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5851.html"}
-	]
+		{"title": "2010/11/25 (Thu) fight.def基礎知識その２ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5851.html"},
+		{
+			"id": "fight-def",
+			"title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+			"url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L408-L447",
+			"source_type": "source_code"
+		}
+	],
+	"lifebar": {
+		"kind": "section",
+		"topic": "match",
+		"summary": "勝利マークの起点、間隔と、数値表示に切り替わる上限を設定します。",
+		"example": {
+			"description": "左右の勝利マークを中央へ向けて12ずつずらす例です。",
+			"code": [
+				"[WinIcon]",
+				"P1.Pos = 32, 44",
+				"P1.IconOffset = 12, 0",
+				"P2.Pos = 288, 44",
+				"P2.IconOffset = -12, 0",
+				"UseIconUpTo = 4"
+			],
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"source": "fight-def"
+		}
+	}
 }

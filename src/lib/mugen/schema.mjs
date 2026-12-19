@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { versionIndex } from './versions.mjs';
+import { lifebarTopics } from './lifebar.mjs';
 import stateDef from '../../data/statedef.json' with { type: 'json' };
 
 const id = z.string().min(1);
@@ -123,10 +124,52 @@ const stateDefNames = z.array(parameterSchema.extend({
 })).min(1).parse(stateDef).map(p => p.parameter);
 if (new Set(stateDefNames).size !== stateDefNames.length) throw new Error('Duplicate shared StateDef parameter');
 
+const lifebarExample = z.object({
+  description: id, source: id, environment: environmentSchema,
+  code: z.array(id.regex(/^[^\r\n<>;?]+$/)).min(2),
+}).strict();
+const lifebarSchema = z.object({
+  title: id, group: id, description: z.string(), htm: z.string().optional(),
+  page: z.object({
+    title: id, subtitle: id, level: id, update: z.string(), category: strings,
+    engine: z.literal('mugen').optional(), introduced_in: id.nullable().optional(),
+  }).passthrough(),
+  parameter: z.array(parameterSchema.extend({ value: strings, type: strings, description: z.string() })),
+  sample_code: z.object({ code: strings }).passthrough().optional(),
+  qanda: z.array(z.object({ q: id, a: id, visibility: z.enum(['public', 'internal']).optional() }).passthrough()).optional(),
+  quote: z.array(quoteSchema), notes: notes.optional(),
+  lifebar: z.object({
+    kind: z.enum(['section', 'guide']), topic: z.enum(Object.keys(lifebarTopics)),
+    summary: id, example: lifebarExample.optional(),
+  }).strict().optional(),
+}).passthrough().superRefine((doc, ctx) => {
+  const issue = message => ctx.addIssue({ code: 'custom', path: ['lifebar'], message });
+  if (!doc.lifebar && !doc.page.engine) return; // Original snapshots remain valid.
+  if (!doc.lifebar || !doc.page.engine || doc.page.introduced_in === undefined) return issue('Incomplete Lifebar migration.');
+  const { kind, topic, example } = doc.lifebar;
+  const names = doc.parameter.map(p => p.parameter).filter(Boolean);
+  if (new Set(names).size !== names.length) issue('Duplicate parameter anchor.');
+  if (kind === 'section') {
+    if (topic === 'guides' || !names.length || !example || !/^\[[a-z ]+\]$/i.test(doc.group)) issue('Missing fight.def section, parameters or example.');
+    if (doc.parameter.some(p => !p.parameter.trim() || p.value.length !== p.type.length || !p.type.length)) issue('Invalid Lifebar parameter name or type list.');
+  } else if (topic !== 'guides' || !doc.htm?.trim() || names.length) issue('Expected a guide body without section parameters.');
+  if (!example) return;
+  if (example.environment.engine !== doc.page.engine || !example.environment.runtime?.length ||
+      !doc.quote.some(q => q.id === example.source && q.url && q.visibility !== 'internal')) issue('Invalid example environment or source.');
+  const [header, ...lines] = example.code;
+  if (kind === 'guide') {
+    if (doc.title !== 'BeginAction' || !/^\[Begin Action \d+\]$/.test(header) ||
+        lines.some(line => !/^\d+(?:,\s*-?\d+){4}$/.test(line))) issue('Invalid Begin Action example.');
+  } else {
+    if (header !== doc.group || lines.some(line => !/^[a-z]\w*(?:\.[a-z]\w*)*\s*=\s*[^,=\s]+(?:\s*,\s*[^,=\s]+)*$/i.test(line))) issue('Invalid or incomplete fight.def assignment.');
+    const keys = lines.map(line => line.split('=')[0].trim().toLowerCase());
+    if (new Set(keys).size !== keys.length) issue('Duplicate fight.def assignment.');
+  }
+});
+
 export function createDocumentSchema(collection, registry) {
-  if (collection === 'lifebars') return z.object({ group: z.string().optional() }).passthrough();
   const key = collection === 'state-controllers' ? 'state' : 'trigger';
-  return z.object({
+  const schema = collection === 'lifebars' ? lifebarSchema : z.object({
     [key]: z.string(),
     parameter_set: z.literal('statedef').optional(),
     page: z.object({ engine: id.optional(), introduced_in: id.nullable().optional() }).passthrough(),
@@ -149,7 +192,8 @@ export function createDocumentSchema(collection, registry) {
     syntax_kind: z.enum(['nullary', 'function', 'old_style', 'special_form']).optional(),
     arguments: z.array(argumentSchema).optional(),
     ...additions,
-  }).passthrough().superRefine((doc, ctx) => {
+  }).passthrough();
+  return schema.superRefine((doc, ctx) => {
     const add = (path, message) => ctx.addIssue({ code: 'custom', path, message });
     if (doc.parameter_set === 'statedef') {
       if (collection !== 'state-controllers' || doc.category !== 'statetype' || !/^[SCALU]$/.test(doc.state)) {

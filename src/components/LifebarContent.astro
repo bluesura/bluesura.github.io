@@ -1,119 +1,98 @@
 ---
-// src/components/LifebarContent.astro
+import type { CollectionEntry } from 'astro:content';
+import { elementSource, guideBody, lifebarParameters } from '../lib/mugen/lifebar.mjs';
+import { publicNotes, publicQandA, publicQuotes } from '../lib/mugen/normalize.mjs';
 import { repairFragment } from '../lib/mugen/links.mjs';
+import { environmentLabel } from '../lib/mugen/versions.mjs';
+import registry from '../data/engine-versions.json';
+import Parameter from './content/Parameter.astro';
 import Quote from './content/Quote.astro';
+import Version from './content/Version.astro';
 
-export interface Props {
-  content: any; // 複数のJSONスキーマに対応するためany型を使用
-}
-
+interface Props { content: CollectionEntry<'lifebars'>['data'] }
 const { content } = Astro.props;
-
-/** パラメータの型を日本語に変換するヘルパー関数 */
-function formatType(type: string): string {
-  switch (type) {
-    case "boolean": return "0か1";
-    case "int": return "整数";
-    case "float": return "浮動小数点数";
-    case "string": return "文字列";
-    default: return type;
-  }
-}
+const example = content.lifebar?.example;
+const notes = publicNotes(content);
+const parameters = lifebarParameters(content);
+const legacy = content.sample_code?.code;
+const questions = publicQandA(content);
+const quotes = publicQuotes(content).filter(item => item.title.trim() !== '-' && (item.url || item.title));
 ---
+<nav class="document-nav" aria-label="このページの目次">
+  <a href="./index.html">ライフバー一覧</a>
+  {example && <a href="#Example">設定例</a>}
+  {notes.length > 0 && <a href="#Version">仕様・注意点</a>}
+  {parameters.length > 0 && <a href="#Parameter">パラメーター</a>}
+  {questions.length > 0 && <a href="#RoundState">RoundStateの流れ</a>}
+  {content.htm && <a href="#Guide">解説</a>}
+  {legacy && <a href="#SampleCode">旧資料・書式一覧</a>}
+  {quotes.length > 0 && <a href="#Quote">引用記事</a>}
+</nav>
 
-<!-- 説明 -->
-{content.description && <p class="description" itemprop="articleBody" set:html={content.description}></p>}
+{example && <section id="Example">
+  <div class="example-heading">
+    <h2>fight.def の設定例</h2>
+    <button type="button" data-copy-example hidden>設定例をコピー</button>
+  </div>
+  <p>{example.description}</p>
+  <div class="code" id="FightDef"><ul>{example.code.map(line => <li>{line}</li>)}</ul></div>
+  <div role="status" class="copy-status"></div>
+  <!-- Install before the sidebar's third-party scripts can delay module execution. -->
+  <script is:inline>
+    (() => {
+      const button = document.querySelector('[data-copy-example]');
+      const status = document.querySelector('.copy-status');
+      const code = document.getElementById('FightDef');
+      const text = Array.from(code.querySelectorAll('li'), line => line.textContent).join('\n');
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          status.textContent = '設定例をコピーしました。';
+        } catch {
+          window.getSelection()?.selectAllChildren(code);
+          status.textContent = '設定例を選択しました。端末のコピー操作を使ってください。';
+        }
+      });
+      button.hidden = false;
+    })();
+  </script>
+  <p class="supplement">
+    {environmentLabel(example.environment, registry)} ・ <a href={'#source-' + example.source}>参照元</a><br />
+    {content.lifebar?.kind === 'section'
+      ? '設定の一部を抜粋した例です。既存のセクションを編集する場合は、見出しを重複させず該当する行を置き換えます。'
+      : '他のセクションの途中には挿入せず、独立したセクションとして追加します。'}
+  </p>
+</section>}
 
-<!-- サンプルコード -->
-{content.sample_code?.code?.length > 0 && (
-  <section id="SampleCode">
-    <div class="section">
-      <h2>設定可能なパラメータ一覧</h2>
-      <div class="code">
-        <ul>
-          {content.sample_code.code.map((line: string) => <li set:html={line}></li>)}
-        </ul>
-      </div>
-    </div>
-  </section>
-)}
+<Version notes={notes} />
 
-<!-- パラメータ詳細 -->
-{content.parameter?.length > 0 && content.parameter[0].parameter && (
-  <section id="Parameter">
-    <div class="section">
-      <h2>パラメーター</h2>
-      {content.parameter.map((param: any) => (
-        <dl class="parameter">
-          <dt>
-            <span class="main" id={param.parameter}>
-              {param.main ? (
-                <Fragment set:html={param.main} />
-              ) : (
-                `${param.parameter} = ${param.value.join(', ')}`
-              )}
-              ({param.type.map((type: string) => formatType(type)).join(', ')})
-            </span>
-          </dt>
-          <dd>
-            <div class="description" set:html={repairFragment(param.description)}></div>
-            <div class="option-value">
-              {(param.min_value || param.max_value) && (
-                <div class="range-value">
-                  {param.min_value && <span class="min-value">最小値: {param.min_value}</span>}
-                  {param.min_value && param.max_value && ','}
-                  {param.max_value && <span class="max-value">最大値: {param.max_value}</span>}
-                </div>
-              )}
-              {param.possible_value && <div class="possible-value">選択可能な文字列: {param.possible_value}</div>}
-              {param.default_value === "required" && <div class="required-parameter">省略不可</div>}
-              {param.default_value === "instead" && <div class="instead-parameter">代替書式</div>}
-              {param.default_value && !["required", "instead"].includes(param.default_value) && (
-                <div class="default-value">省略時のデフォルト値： {param.default_value}</div>
-              )}
-            </div>
-            {param.media && (
-              <div class="media">
-                {param.media.video?.length > 0 && (
-                  <div class="video-group">
-                    {param.media.video.map((video: any) => (
-                      <div class="video">
-                        <div class="title">{video.title}</div>
-                        <video controls>
-                          <source src={`/MUGEN/document/Lifebar/video/${video.file}.mp4`} type="video/mp4" />
-                          <source src={`/MUGEN/document/Lifebar/video/${video.file}.webm`} type="video/webm" />
-                          <source src={`/MUGEN/document/Lifebar/video/${video.file}.ogg`} type="video/ogg" />
-                          <a href={`/MUGEN/document/Lifebar/video/${video.file}.mp4`}>動画</a>
-                        </video>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {param.media.image?.length > 0 && (
-                  <div class="image-group">
-                    {param.media.image.map((image: any) => (
-                      <div class="image">
-                        <div class="title">{image.title}</div>
-                        <div class="image-frame">
-                          <img src={`/MUGEN/document/Lifebar/img/${image.file}`} alt={image.title} width={image.width} height={image.height} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </dd>
-        </dl>
-      ))}
-    </div>
-  </section>
-)}
+{parameters.length > 0 && <>
+  {parameters.some(p => p.default) && <aside class="supplement">
+    <p>表示部品の項目は <code>部品名.項目名</code> と書きます。例えば体力ゲージの背景にアニメーションを使う場合は
+      <code>P1.BG0.Anim</code> です。同じ部品の Anim・Spr・Font はいずれか1つを選びます。使える項目は部品ごとに異なります。</p>
+    <p>省略時の値は <a href={elementSource}>M.U.G.E.N 1.0 同梱の fight.def の解説</a>に基づきます。</p>
+  </aside>}
+  <Parameter collection="lifebars" parameter={parameters} />
+</>}
 
-<!-- htmコンテンツ (BeginAction.jsonなどで使用) -->
-{content.htm && <Fragment set:html={repairFragment(content.htm)} />}
+{questions.length > 0 && <section id="QandA">
+  {questions.map(item => <>
+    <h2 id="RoundState">{item.q.replace(/<[^>]+>/g, '')}</h2>
+    <p class="supplement">旧資料の時系列表です。各フレーム数は実機未確認です。判定方法は
+      <a href="../Trigger/RoundState.html#RoundState">トリガーの RoundState</a> を参照してください。</p>
+    <div class="lifebar-body" set:html={repairFragment(item.a)} />
+  </>)}
+</section>}
 
-<!-- 引用記事 -->
-{content.quote?.[0]?.title?.trim() !== '-' && <Quote quote={content.quote} />}
+{content.htm && <section class="lifebar-body" id="Guide" set:html={guideBody(content.htm)} />}
 
-<!-- {include file="./nav.tpl"} はAstroの<Navigation />コンポーネントなどに置き換える想定 -->
+{(content.description || legacy) && <section id="SampleCode">
+  <h2>旧資料・書式一覧</h2>
+  {content.description && <div class="description" set:html={repairFragment(content.description)} />}
+  {legacy && <details class="legacy-example">
+    <summary>設定可能なパラメーター一覧（空欄を含む旧書式）</summary>
+    <p class="supplement">旧資料の値や空欄は記述の参考用です。{example && <>設定をコピーする場合は<a href="#Example">設定例</a>を利用してください。</>}</p>
+    <div class="code"><ul>{legacy.map(line => <li set:html={line} />)}</ul></div>
+  </details>}
+</section>}
+<Quote quote={quotes} />

@@ -1,5 +1,7 @@
 {
 	"page": {
+		"engine": "mugen",
+		"introduced_in": null,
 		"title": "MUGEN Lifebar",
 		"subtitle": "[Time]",
 		"target": "",
@@ -126,6 +128,45 @@
 		{"title": "Cabbit007's LifeBar Tutorial - RANDOM SELECT", "url": "https://docs.google.com/viewer?a=v&q=cache:wk0WfSKcE1UJ:moogen.piiym.net/files/LifeBar_tutorial.doc+&hl=ja&gl=jp&pid=bl&srcid=ADGEESjMMLACx97cJMbe_PLaOB4LIuGXjLUNCCX1oBR6A31VtVR1MH9gRGgTR-gQP9aDqukKTvHoFMgSgdkWv_6LmQZxnMwFH3e8ylyHvzVehxlEv5NQ1sDesHoDQPK2ABxZxR4F0Spl&sig=AHIEtbR4dlMgJl-_ZzZAvDxFlEzHe3WnDA"},
 		{"title": "ごろごろむ", "url": "http://gorogorom.blog44.fc2.com/"},
 		{"title": "新Mugenについて - 気まぐれ猫", "url": "http://page.freett.com/mugen_m3/NewMugen-3.html#2-5"},
-		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"}
+		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"},
+		{
+			"id": "fight-def",
+			"title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+			"url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L264-L272",
+			"source_type": "source_code"
+		}
+	],
+	"lifebar": {
+		"kind": "section",
+		"topic": "match",
+		"summary": "残り時間の表示位置と、カウントが1減るまでのフレーム数を設定します。",
+		"example": {
+			"description": "[Files] の Font2 で残り時間を中央に表示し、60フレームで1カウント進めます。",
+			"code": [
+				"[Time]",
+				"Pos = 160, 24",
+				"Counter.Font = 2, 0, 0",
+				"FramesPerCount = 60"
+			],
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"source": "fight-def"
+		}
+	},
+	"notes": [
+		{
+			"kind": "behavior",
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"content": "同梱例でのキー名は framespercount です。旧資料の FrameSperCount も同じ綴りです。"
+		}
 	]
 }

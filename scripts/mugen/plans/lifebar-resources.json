@@ -1,0 +1,225 @@
+{
+  "id": "lifebar-resources",
+  "documents": [
+    {
+      "collection": "lifebars",
+      "name": "Files",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "resources",
+            "summary": "ライフバーの画像、音声、フォントと共通エフェクトの読み込み先を指定します。",
+            "example": {
+              "description": "同梱素材を使う場合のファイル指定です。独自の素材に差し替えるときはファイル名も変更します。",
+              "code": [
+                "[Files]",
+                "Sff = fight.sff",
+                "Snd = fight.snd",
+                "Font1 = jg.fnt",
+                "Fightfx.Sff = fightfx.sff",
+                "Fightfx.Air = fightfx.air",
+                "Common.Snd = common.snd"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L25-L33",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "FightFx",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": "mugen-1.0-rc6"
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "resources",
+            "summary": "共通エフェクトの表示倍率を調整します。",
+            "example": {
+              "description": "[Files] で指定した共通エフェクトを等倍で使う例です。",
+              "code": [
+                "[FightFx]",
+                "Scale = 1"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "notes"
+          ],
+          "value": [
+            {
+              "kind": "version_change",
+              "at": "mugen-1.0-rc6",
+              "change": "added",
+              "content": "[FightFx] に共通エフェクト用の Scale が追加されました。表示部品の Scale と異なり、倍率を1つ指定します。",
+              "evidence": {
+                "status": "confirmed",
+                "basis": [
+                  "official_history"
+                ],
+                "source_refs": [
+                  "history-rc6"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L36-L37",
+            "source_type": "source_code"
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "history-rc6",
+            "title": "M.U.G.E.N 1.0 RC6 更新履歴",
+            "url": "/MUGEN/document/Official/1.0/history.html#version-1-0-rc6",
+            "source_type": "official_history"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    },
+    {
+      "collection": "lifebars",
+      "name": "PowerBar",
+      "additions": [
+        {
+          "path": [
+            "page",
+            "engine"
+          ],
+          "value": "mugen"
+        },
+        {
+          "path": [
+            "page",
+            "introduced_in"
+          ],
+          "value": null
+        },
+        {
+          "path": [
+            "lifebar"
+          ],
+          "value": {
+            "kind": "section",
+            "topic": "gauges",
+            "summary": "パワーゲージの描画範囲と、レベルが上がったときの効果音を指定します。",
+            "example": {
+              "description": "1段階目に達したとき、読み込んだ音声のグループ21、番号0を鳴らす例です。",
+              "code": [
+                "[PowerBar]",
+                "P1.Pos = 144, 24",
+                "P1.Range.X = 0, -107",
+                "P2.Pos = 176, 24",
+                "P2.Range.X = 0, 107",
+                "Level1.Snd = 21, 0"
+              ],
+              "environment": {
+                "engine": "mugen",
+                "runtime": [
+                  "mugen-1.0"
+                ]
+              },
+              "source": "fight-def"
+            }
+          }
+        },
+        {
+          "path": [
+            "quote",
+            "-"
+          ],
+          "value": {
+            "id": "fight-def",
+            "title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+            "url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L123-L151",
+            "source_type": "source_code"
+          }
+        }
+      ],
+      "remaining": [
+        "実機での動作・省略時の値の確認"
+      ]
+    }
+  ]
+}

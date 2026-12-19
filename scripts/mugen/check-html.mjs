@@ -8,6 +8,39 @@ import { copyLines, describeDefault, hasRequirementVariants } from '../../src/li
 import { effectiveParameters } from '../../src/lib/mugen/parameters.mjs';
 import { referenceUrl, mediaUrl, questionUrl } from '../../src/lib/mugen/links.mjs';
 import { checkArticleLinks } from './links.mjs';
+import { guideBody, lifebarParameters } from '../../src/lib/mugen/lifebar.mjs';
+
+function checkLifebar(rendered, source, legacy) {
+  const tree = parseFragment(rendered.html);
+  const byId = id => findAll(tree, node => attr(node, 'id') === id);
+  const byClass = (node, cls) => findAll(node, n => attr(n, 'class') === cls);
+  const lines = id => byId(id).flatMap(node => byClass(node, 'code')).flatMap(code => findAll(code, n => n.tagName === 'li').map(compactText));
+  const name = source.title;
+  const example = source.lifebar?.example;
+  assert.equal(findAll(tree, n => n.tagName === 'h1').length, 1, name + ': duplicate heading');
+  assert.equal(byId(name).length, 1, name + ': missing article anchor');
+  assert.deepEqual(lines('FightDef'), example?.code ?? [], name + ': copyable example');
+  assert.equal(findAll(tree, n => attr(n, 'data-copy-example') !== undefined).length, Number(!!example), name + ': copy action');
+  assert.deepEqual(lines('SampleCode'), (legacy.sample_code?.code ?? []).map(line => compactText(parseFragment(line))), name + ': legacy syntax');
+  const entries = byClass(tree, 'parameter-entry');
+  const parameters = lifebarParameters(source);
+  assert.equal(entries.length, parameters.length, name + ': parameter count');
+  for (const [i, p] of parameters.entries()) {
+    const label = name + '.' + p.parameter;
+    const headings = byId(p.parameter);
+    assert.equal(headings.length, 1, label + ': legacy anchor');
+    const purpose = p.value.some(Boolean) ? ' = ' + p.value.join(', ') : '';
+    assert.equal(compactText(headings[0]), (p.parameter + purpose).replace(/\s+/g, ' ').trim(), label + ': label');
+    assert.equal(compactText(byClass(entries[i], 'parameter-description')[0]), compactText(parseFragment(p.description)), label + ': description');
+    assert.deepEqual(byClass(entries[i], 'default-value').map(compactText), p.default ? [describeDefault(p)] : [], label + ': default');
+    if (parameters.length > 1) assert.ok(rendered.links.some(link => link.href === '#' + p.parameter), label + ': directory');
+  }
+  if (legacy.htm) assert.equal(compactText(byId('Guide')[0]), compactText(parseFragment(guideBody(legacy.htm))), name + ': guide text');
+  if (legacy.qanda?.length) {
+    assert.equal(byId('RoundState').length, 1);
+    for (const item of legacy.qanda) assert.ok(compactText(byId('QandA')[0]).includes(compactText(parseFragment(item.a))), name + ': timeline');
+  }
+}
 
 const manifest = readJSON('tests/mugen/baseline/manifest.json');
 for (const route of manifest.routes) assert.ok(existsSync(pathFromRoot(`dist${route}`)), `Missing route: ${route}`);
@@ -44,7 +77,11 @@ for (const { collection, name, base } of cases) {
   const rendered = readArticle(html);
   if (name === 'index') {
     const tree = parse(html);
-    for (const entry of documents().filter(entry => entry.collection === collection && collection !== 'lifebars')) {
+    for (const entry of documents().filter(entry => entry.collection === collection)) {
+      if (collection === 'lifebars') {
+        assert.ok(rendered.links.some(link => link.href === entry.url && link.text.includes(entry.data.lifebar.summary)), 'Missing Lifebar index entry: ' + entry.url);
+        continue;
+      }
       assert.ok(rendered.links.some(link => link.href === entry.url), `${collection}: missing index link ${entry.url}`);
       if (entry.data.category === 'statetype') {
         const group = findAll(tree, node => attr(node, 'id') === 'StateDef')[0];
@@ -139,7 +176,8 @@ for (const { collection, name, base } of cases) {
   );
   for (const link of before.links) assert.ok(
     rendered.links.some(candidate => candidate.href === referenceUrl(link.href) && candidate.text === link.text)
-      || (!link.href && !link.text && ['StandBy', 'BeginAction'].includes(name) && rendered.text.includes('引用記事の登録はありません。'))
+      || (!link.href && !link.text && name === 'StandBy' && rendered.text.includes('引用記事の登録はありません。'))
+      || (!link.href && !link.text && name === 'BeginAction' && rendered.sections.includes('Quote'))
       || hiddenLinks.some(candidate => candidate.href === link.href && candidate.text === link.text)
       || (link.href === '#CodeSample' && internalSampleIndices.length > 0 && !current.code_sample.length)
       || (link.href === '#Version' && hasOnlyInternalNotes),
@@ -153,11 +191,7 @@ for (const { collection, name, base } of cases) {
     const publicContent = mapped ? (isPublicNote(mapped) ? mapped.content : undefined) : entry.content;
     if (publicContent) assert.ok(rendered.text.includes(compactText(parseFragment(publicContent))), `${name}: lost public history`);
   }
-  // Lifebars use their own schema and renderer; compare their complete article text.
-  if (collection === 'lifebars') {
-    const expected = name === 'BeginAction' ? before.text.replace('引用記事', '引用記事の登録はありません。') : before.text;
-    assert.equal(rendered.text, expected, `${name}: lifebar changed`);
-  }
+  if (collection === 'lifebars') checkLifebar(rendered, source, legacy);
   if (source.category === 'state') {
     assert.deepEqual(rendered.code.map(line => line.replace(/\s+/g, ' ')), copyLines(current, current.parameter).map(line => line.replace(/\s+/g, ' ')), `${name}: copy text differs from model`);
     const tree = parse(html);

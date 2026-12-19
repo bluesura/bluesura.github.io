@@ -1,5 +1,7 @@
 {
 	"page": {
+		"engine": "mugen",
+		"introduced_in": null,
 		"title": "MUGEN Lifebar",
 		"subtitle": "[Round]",
 		"target": "",
@@ -457,6 +459,56 @@
 		{"title": "ADIのMUGENメモ・ＡＩ制作・作製の手引き　その３", "url": "http://homepage3.nifty.com/andil/mugen/AI03.html"},
 		{"title": "新Mugenについて - 気まぐれ猫", "url": "http://page.freett.com/mugen_m3/NewMugen-3.html#2-5"},
 		{"title": "2010/11/24 (Wed) fight.def基礎知識その１ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5836.html"},
-		{"title": "2010/11/25 (Thu) fight.def基礎知識その２ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5851.html"}
+		{"title": "2010/11/25 (Thu) fight.def基礎知識その２ - lunaの倉庫", "url": "http://lunatic284.blog90.fc2.com/blog-entry-5851.html"},
+		{
+			"id": "fight-def",
+			"title": "M.U.G.E.N 1.0 同梱設定例（data/fight.def）",
+			"url": "https://github.com/fanyer/mugen/blob/b6885c654ba830157f5dd4f257bebfa738300df3/data/fight.def#L294-L369",
+			"source_type": "source_code"
+		}
+	],
+	"lifebar": {
+		"kind": "section",
+		"topic": "match",
+		"summary": "勝利に必要なラウンド数や、試合開始から決着までの演出時間を設定します。",
+		"example": {
+			"description": "2本先取の試合で、KO時のスロー演出を45フレームにする例です。",
+			"code": [
+				"[Round]",
+				"Match.Wins = 2",
+				"Match.MaxDrawGames = 1",
+				"Slow.Time = 45",
+				"Over.Time = 210"
+			],
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"source": "fight-def"
+		}
+	},
+	"notes": [
+		{
+			"kind": "warning",
+			"environment": {
+				"engine": "mugen",
+				"runtime": [
+					"mugen-1.0"
+				]
+			},
+			"content": "旧資料は Win.Time を 0 としています。同梱の fight.def は 60 を指定しています。キーを省略した場合の値と、下の時系列表の各フレーム数は実機未確認です。",
+			"evidence": {
+				"status": "conflicting",
+				"basis": [
+					"source_code",
+					"community_documentation"
+				],
+				"source_refs": [
+					"fight-def"
+				]
+			}
+		}
 	]
 }

@@ -16,7 +16,7 @@ test('legacy paths resolve only inside attributes and preserve query spelling an
   assert.equal(repairFragment('<img alt="X" src="./media/img/PosType_P1.png">./media/img/PosType_P1.png'),
     '<img alt="X" src="/images/State/PosType_P1.png">./media/img/PosType_P1.png');
   assert.equal(repairFragment("<img src='/public/images/lifebar/Animation.gif'>"), "<img src='/images/Lifebar/Animation.gif'>");
-  assert.equal(repairFragment('<a href="./Round.html#RoundState">ココ</a>'), '<a href="../Trigger/RoundState.html#RoundState">ココ</a>');
+  assert.equal(repairFragment('<a href="./Round.html#RoundState">ココ</a>'), '<a href="./Round.html#RoundState">ココ</a>');
   assert.equal(referenceUrl('./../Trigger/Pi.html'), './../Trigger/PI.html');
   assert.equal(referenceUrl('./../State/HitOverride.html'), './../State/HitOverRide.html');
   assert.equal(referenceUrl('./../Trigger/GetHitVar(hittime).html'), './../Trigger/GetHitVar.html#Parameter');

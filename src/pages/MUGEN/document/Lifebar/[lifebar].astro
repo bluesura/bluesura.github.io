@@ -10,6 +10,5 @@ export async function getStaticPaths() {
   }));
 }
 const { entry } = Astro.props;
-const pageCategory = entry.data.page.category?.[1] || 'MUGEN Lifebar Reference';
 ---
-<JsonLifebarLayout entry={entry} pageCategory={pageCategory} />
+<JsonLifebarLayout entry={entry} />

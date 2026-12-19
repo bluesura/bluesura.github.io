@@ -1,20 +1,26 @@
 ---
+import { referenceUrl } from '../../lib/mugen/links.mjs';
 export interface Props {
   quote?: { id?: string; title: string; url: string; source_type?: string }[];
 }
 const { quote } = Astro.props;
+const sources = quote?.filter(item => item.url || item.title) ?? [];
 ---
 {quote && quote.length > 0 && (
   <section id="Quote">
     <div class="section">
-      <h2>引用記事</h2>
-      <ul>
-        {quote.map(item => (
-          <li id={item.id ? `source-${item.id}` : undefined}>
-            <cite><a href={item.url} target="_blank" rel="external">{item.title}</a></cite>
-          </li>
-        ))}
-      </ul>
+      {sources.length ? (
+        <>
+          <h2>引用記事</h2>
+          <ul>
+            {sources.map(item => (
+              <li id={item.id ? `source-${item.id}` : undefined}>
+                <cite>{item.url ? <a href={referenceUrl(item.url)} target="_blank" rel="external noopener noreferrer">{item.title || item.url}</a> : item.title}</cite>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : <p class="supplement">引用記事の登録はありません。</p>}
     </div>
   </section>
   <hr>

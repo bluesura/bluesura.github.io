@@ -12,7 +12,8 @@ function singleLine(value) {
   return String(value).replace(/[\r\n]+/g, ' ');
 }
 export function hasRequirementVariants(parameter) {
-  return parameter.variants?.some(variant => variant.parameter_type !== undefined && variant.parameter_type !== parameter.parameter_type) ?? false;
+  return Boolean(parameter.variants?.some(variant => variant.parameter_type !== undefined && variant.parameter_type !== parameter.parameter_type)
+    || parameter.default?.some(d => d.environment && d.kind === 'required' && parameter.parameter_type !== 'required'));
 }
 export function parameterLine(parameter, content = {}) {
   const name = singleLine(parameter.parameter ?? '');
@@ -32,6 +33,10 @@ export function parameterLine(parameter, content = {}) {
   return `; ${name.replace(/^\s*;\s*/, '').padEnd(25)}=        ; ${reason}${label ? `: ${singleLine(label)}` : ': 未確認'}`;
 }
 export function copyLines(content, parameters) {
+  if (content.parameter_set === 'statedef') {
+    return ['[StateDef 1000]', ...parameters.filter(p => p.parameter).map(p =>
+      p.parameter === 'Type' ? 'Type'.padEnd(27) + '= ' + content.state : parameterLine(p, content))];
+  }
   const lines = content.category === 'state' ? [`[State 0, ${content.state}]`, `Type                       = ${content.state}`, 'Trigger1                   = 1'] : [];
   return [...lines, ...parameters.filter(parameter => parameter.parameter).map(parameter => parameterLine(parameter, content))];
 }

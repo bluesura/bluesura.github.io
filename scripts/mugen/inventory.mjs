@@ -2,11 +2,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { documents, pathFromRoot } from './files.mjs';
 import { isCnsLiteral } from '../../src/lib/mugen/defaults.mjs';
-import { isPublicNote } from '../../src/lib/mugen/normalize.mjs';
+import { effectiveParameters } from '../../src/lib/mugen/parameters.mjs';
+import { isPublicNote, publicTemplate, questionExtras } from '../../src/lib/mugen/normalize.mjs';
 
 const rows = documents().map(({ path, url, collection, data }) => {
-  const inScope = data.category === 'state' || collection === 'triggers';
-  const parameters = data.parameter ?? [];
+  const inScope = data.category === 'state' || data.category === 'statetype' || collection === 'triggers';
+  const parameters = data.parameter_set === 'statedef' ? effectiveParameters(data) : data.parameter ?? [];
   const mapped = new Set((data.notes ?? []).map(note => note.legacy_index));
   const unresolved = [];
   const internalNotes = [];
@@ -21,10 +22,26 @@ const rows = documents().map(({ path, url, collection, data }) => {
       else if (child && typeof child === 'object') walk(child, `${path}/${key}`);
     }
   }
-  if (inScope) walk(data);
-  const undisplayed = [];
-  if (inScope && data.sample_code?.length) undisplayed.push('sample_code');
-  if (inScope) for (const [index, item] of (data.qanda ?? []).entries()) for (const key of Object.keys(item)) if (!['q', 'a', 'visibility'].includes(key)) undisplayed.push(`qanda/${index}/${key}`);
+  if (inScope) walk({ ...data, parameter: parameters });
+  const reviewed = [], undisplayed = [];
+  if (inScope && data.sample_code?.code?.length) {
+    reviewed.push('sample_code');
+    if (!publicTemplate(data).length) undisplayed.push('sample_code');
+  }
+  if (inScope) for (const [index, item] of (data.qanda ?? []).entries()) {
+    const { comment, references } = questionExtras(item);
+    for (const key of Object.keys(item)) {
+      if (['q', 'a', 'visibility', 'hide_legacy'].includes(key)) continue;
+      const field = `qanda/${index}/${key}`;
+      reviewed.push(field);
+      if (key === 'c' && comment) continue;
+      if (key === 'r' && references.length) {
+        item.r.forEach((ref, i) => { if (!references.includes(ref)) undisplayed.push(field + '/' + i); });
+        continue;
+      }
+      undisplayed.push(field);
+    }
+  }
   return {
     path, url, collection, category: data.category ?? 'lifebar',
     stage: !inScope ? 'outside_current_migration' : data.page.engine ? 'v2_additions_present' : 'legacy',
@@ -34,7 +51,7 @@ const rows = documents().map(({ path, url, collection, data }) => {
     unmapped_legacy_notes: !inScope ? [] : (data.version ?? []).flatMap((_, index) => mapped.has(index) ? [] : [index]),
     load_priority_unknown: !inScope ? [] : parameters.flatMap((p, index) => p.load_priority?.some(value => value.includes('?')) ? [index] : []),
     introduced_in: !inScope ? undefined : data.page.introduced_in ?? null,
-    undisplayed_legacy_fields: undisplayed, internal_notes: internalNotes, unresolved,
+    review_fields: reviewed, undisplayed_legacy_fields: undisplayed, internal_notes: internalNotes, unresolved,
   };
 });
 const count = stage => rows.filter(row => row.stage === stage).length;
@@ -44,6 +61,7 @@ const summary = {
   legacy_in_scope: count('legacy'),
   outside_current_migration: count('outside_current_migration'),
   unmapped_legacy_notes: rows.reduce((n, row) => n + row.unmapped_legacy_notes.length, 0),
+  pages_with_review_fields: rows.filter(row => row.review_fields.length).length,
   pages_with_undisplayed_legacy_fields: rows.filter(row => row.undisplayed_legacy_fields.length).length,
   internal_notes: rows.reduce((n, row) => n + row.internal_notes.length, 0),
 };
@@ -54,8 +72,9 @@ const lines = [
   '# MUGEN 移行台帳（自動集計）', '',
   '任意構造の追加済みは、仕様の実機検証完了を意味しません。固定値候補も適用条件・省略時の意味を個別確認してから移行します。', '',
   `全 ${summary.total_documents} 件 / v2 追加済み ${summary.v2_additions_present} 件 / 対象内の旧形式 ${summary.legacy_in_scope} 件 / 対象外 ${summary.outside_current_migration} 件`, '',
-  '| ファイル | 状態 | 未対応履歴 | 既存の未表示項目 |', '| --- | --- | --- | --- |',
-  ...rows.map(row => `| ${row.path} | ${row.stage} | ${row.unmapped_legacy_notes.length} | ${row.undisplayed_legacy_fields.join(', ')} |`), '',
+  `ひな形・Q&A の補足と参照があるページは ${summary.pages_with_review_fields} 件、内部保存を含む非表示項目があるページは ${summary.pages_with_undisplayed_legacy_fields} 件です。`, '',
+  '| ファイル | 状態 | 未対応履歴 | 確認対象 | 非表示項目 |', '| --- | --- | --- | --- | --- |',
+  ...rows.map(row => `| ${row.path} | ${row.stage} | ${row.unmapped_legacy_notes.length} | ${row.review_fields.join(', ')} | ${row.undisplayed_legacy_fields.join(', ')} |`), '',
   '各パラメーターの未確認項目、固定値候補、読み込み順の疑問符は inventory.json を参照してください。', '',
 ];
 writeFileSync(pathFromRoot('artifacts/mugen/inventory.md'), lines.join('\n'));

@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { versionIndex } from './versions.mjs';
+import stateDef from '../../data/statedef.json' with { type: 'json' };
 
 const id = z.string().min(1);
 const strings = z.array(z.string());
@@ -115,18 +116,32 @@ const quoteSchema = z.object({
   visibility: z.enum(['public', 'internal']).optional(),
 }).passthrough();
 
+// Each StateDef page keeps the original entries in place. Shared rows own the
+// canonical defaults, ordering and editorial overrides, matched by CNS name.
+const stateDefNames = z.array(parameterSchema.extend({
+  parameter: id, default: defaultSchema, load_priority: z.array(id).min(1),
+})).min(1).parse(stateDef).map(p => p.parameter);
+if (new Set(stateDefNames).size !== stateDefNames.length) throw new Error('Duplicate shared StateDef parameter');
+
 export function createDocumentSchema(collection, registry) {
   if (collection === 'lifebars') return z.object({ group: z.string().optional() }).passthrough();
   const key = collection === 'state-controllers' ? 'state' : 'trigger';
   return z.object({
     [key]: z.string(),
+    parameter_set: z.literal('statedef').optional(),
     page: z.object({ engine: id.optional(), introduced_in: id.nullable().optional() }).passthrough(),
     parameter: z.array(parameterSchema).optional(),
     documentation: documentDocumentationSchema.optional(),
     images: z.array(z.object({ visibility: z.enum(['public', 'internal']).optional() }).passthrough()).optional(),
+    sample_code: z.object({
+      code: strings, description: id.optional(), visibility: z.enum(['public', 'internal']).optional(),
+    }).passthrough().optional(),
     code_sample: z.array(z.object({ visibility: z.enum(['public', 'internal']).optional() }).passthrough()).optional(),
     qanda: z.array(z.object({
       q: z.string().optional(), a: z.string().optional(),
+      c: z.string().optional(),
+      r: z.array(quoteSchema).optional(),
+      hide_legacy: z.array(z.enum(['c', 'r'])).optional(),
       visibility: z.enum(['public', 'internal']).optional(),
     }).passthrough()).optional(),
     quote: z.array(quoteSchema).optional(),
@@ -136,6 +151,14 @@ export function createDocumentSchema(collection, registry) {
     ...additions,
   }).passthrough().superRefine((doc, ctx) => {
     const add = (path, message) => ctx.addIssue({ code: 'custom', path, message });
+    if (doc.parameter_set === 'statedef') {
+      if (collection !== 'state-controllers' || doc.category !== 'statetype' || !/^[SCALU]$/.test(doc.state)) {
+        add(['parameter_set'], 'StateDef requires a State type S, C, A, L or U.');
+      }
+      const names = (doc.parameter ?? []).map(p => p.parameter);
+      if (new Set(names).size !== names.length) add(['parameter'], 'Duplicate StateDef parameter.');
+      for (const name of stateDefNames) if (!names.includes(name)) add(['parameter'], 'Missing legacy StateDef parameter: ' + name);
+    }
     const index = versionIndex(registry);
     const sources = new Set();
     for (const [i, quote] of (doc.quote ?? []).entries()) if (quote.id) {

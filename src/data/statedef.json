@@ -1,0 +1,139 @@
+[
+  {
+    "parameter": "Type",
+    "expression_policy": "string_literal",
+    "load_priority": ["?"],
+    "default": [{"kind": "literal", "value": "S"}],
+    "documentation": {
+      "value": ["ステートの姿勢"],
+      "description": "<p>立ち・しゃがみ・空中・転倒の区別です。相手の攻撃を受けたときの反応などに使われます。省略すると立ちになります。直前の姿勢を保つには <code>Type = U</code> と書きます。</p>"
+    }
+  },
+  {
+    "parameter": "Physics",
+    "expression_policy": "string_literal",
+    "load_priority": ["?"],
+    "default": [{"kind": "literal", "value": "N"}],
+    "documentation": {
+      "value": ["摩擦・重力・着地の自動処理"],
+      "description": "<p>姿勢とは独立して指定します。例えば <code>Type = A</code> と <code>Physics = N</code> を組み合わせると、空中での加速や着地判定を自分で記述できます。</p>",
+      "possible_value": [
+        ["指定", "自動処理"],
+        ["S", "立ちの摩擦を適用します。"],
+        ["C", "しゃがみの摩擦を適用します。"],
+        ["A", "下向きに加速し、着地すると着地ステートへ移ります。"],
+        ["N", "上記の自動処理を行いません。"],
+        ["U", "直前の Physics を維持します。"]
+      ]
+    }
+  },
+  {
+    "parameter": "MoveType",
+    "expression_policy": "string_literal",
+    "load_priority": ["?"],
+    "default": [{"kind": "literal", "value": "I"}],
+    "documentation": {
+      "value": ["行動の種類"],
+      "description": "<p>攻撃中か被弾中かを区別します。例えば、しゃがみ攻撃なら <code>Type = C</code> と <code>MoveType = A</code> を組み合わせます。</p>",
+      "possible_value": [
+        ["指定", "行動"],
+        ["I", "攻撃中でも被弾中でもない状態。歩行なども含みます。"],
+        ["A", "攻撃中"],
+        ["H", "被弾中"],
+        ["U", "直前の MoveType を維持します。"]
+      ]
+    }
+  },
+  {
+    "parameter": "HitCountPersist",
+    "load_priority": ["1"],
+    "default": [{"kind": "literal", "value": 0}],
+    "documentation": {
+      "value": ["ヒット数の引き継ぎ"],
+      "description": "<p>1 で直前のステートのヒット数を引き継ぎます。<code>HitCount</code> と <code>UniqHitCount</code> で参照できます。画面のコンボ表示には影響しません。</p>"
+    }
+  },
+  {
+    "parameter": "MoveHitPersist",
+    "load_priority": ["2"],
+    "default": [{"kind": "literal", "value": 0}],
+    "documentation": {
+      "value": ["攻撃結果の引き継ぎ"],
+      "description": "<p>1 で直前の攻撃がヒットしたか、ガードされたかなどの情報を引き継ぎます。0 ではステート開始時にリセットします。</p>"
+    }
+  },
+  {
+    "parameter": "HitDefPersist",
+    "load_priority": ["3"],
+    "default": [{"kind": "literal", "value": 0}],
+    "documentation": {
+      "value": ["有効な HitDef の引き継ぎ"],
+      "description": "<p>1 でステート移行時に有効だった <code>HitDef</code> を維持します。0 では無効になります。</p>"
+    }
+  },
+  {
+    "parameter": "SprPriority",
+    "load_priority": ["4"],
+    "default": [{"kind": "inherit", "display": "直前の表示優先度を維持"}],
+    "documentation": {
+      "description": "<p>プレイヤーの描画の優先度を設定します。値が大きいほど手前に表示されます。</p>",
+      "hide_legacy": ["min_value", "max_value"]
+    }
+  },
+  {
+    "parameter": "FaceP2",
+    "load_priority": ["5"],
+    "default": [{"kind": "literal", "value": 0}],
+    "documentation": {
+      "description": "<p>1 にするとステート開始時に必要に応じて振り向き、相手の方を向きます。</p>",
+      "hide_legacy": ["min_value", "max_value"]
+    }
+  },
+  {
+    "parameter": "Juggle",
+    "load_priority": ["6"],
+    "default": [{"kind": "derived", "display": "直前の攻撃ステートでの追撃判定に依存"}],
+    "documentation": {
+      "value": ["追撃に必要なポイント"],
+      "description": "<p>攻撃に必要なジャグルポイントを指定します。複数のステートにまたがる一つの攻撃では、最初のステートで指定します。</p>"
+    }
+  },
+  {
+    "parameter": "VelSet",
+    "load_priority": ["7", "8"],
+    "default": [{"kind": "inherit", "display": "直前の速度を維持"}],
+    "documentation": {
+      "value": ["X 方向の速度", "Y 方向の速度"],
+      "type": ["数値", "数値"],
+      "description": "<p>ステート開始時の速度を <code>VelSet = 4, -8</code> のように X、Y の順に1行で設定します。</p>",
+      "hide_legacy": ["min_value", "max_value"]
+    }
+  },
+  {
+    "parameter": "Anim",
+    "load_priority": ["9"],
+    "default": [{"kind": "inherit", "display": "現在のアニメーションを継続"}],
+    "documentation": {
+      "description": "<p>ステート開始時に再生する AIR のアクション番号を指定します。例えば <code>Anim = 1000</code> は <code>[Begin Action 1000]</code> に対応します。</p>",
+      "hide_legacy": ["max_value"]
+    }
+  },
+  {
+    "parameter": "Ctrl",
+    "load_priority": ["10"],
+    "default": [{"kind": "inherit", "display": "直前の操作可否を維持"}],
+    "documentation": {
+      "value": ["操作の可否"],
+      "description": "<p>ステート開始時にコントロールフラグを設定します。1 で操作可能、0 で操作不可になります。</p>"
+    }
+  },
+  {
+    "parameter": "PowerAdd",
+    "load_priority": ["11"],
+    "default": [{"kind": "literal", "value": 0}],
+    "documentation": {
+      "description": "<p>ステート開始時にパワーゲージを増減します。正の値で加算し、負の値で減算します。</p>",
+      "hide_legacy": ["min_value", "max_value"]
+    }
+  }
+]

@@ -5,7 +5,10 @@ const lines = copyLines(content, content.parameter ?? []);
 ---
 <section id="DefaultParameter">
   <div class="section">
-    <h2>コピペ用パラメーター一覧（省略時の挙動）</h2>
+    {content.parameter_set === 'statedef' ? <>
+      <h2>コピペ用 StateDef</h2>
+      <p>1000 は例です。未使用のステート番号に変更し、下に <code>[State]</code> を追加してください。<code>Type = {content.state}</code> を指定し、ほかの項目は省略時の設定にしています。</p>
+    </> : <h2>コピペ用パラメーター一覧（省略時の挙動）</h2>}
     <div class="code" contenteditable="true" aria-label="コピペ用パラメーター一覧"><ul>
       {lines.map(line => <li>{line}</li>)}
       {content.default_parameter && <>

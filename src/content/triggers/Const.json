@@ -366,6 +366,7 @@
     {
       "q": "相手の定数を取りたい場合は？",
       "c": "自分の<code>Const</code>は「自分のcns冒頭の値」しか返しません。",
+      "hide_legacy": ["c"],
       "a": "<p><code>EnemyNear</code>などのリダイレクトと組み合わせます。例: <code>EnemyNear, Const(Data.Life)</code>。</p>"
     },
     {
@@ -376,6 +377,7 @@
     {
       "q": "Data.IntPersistIndex / Data.FloatPersistIndex は何に使う？",
       "c": "内容自体は<code>cns</code>側で定義する定数です。",
+      "hide_legacy": ["c"],
       "a": "<p>一部の処理が内部で使う「Persistent領域」の開始インデックスとして扱われる想定の値です。自作側で<code>Var()</code>/<code>FVar()</code>の運用ルールを決める際、衝突を避けるために参照されることがあります。</p>"
     }
   ],

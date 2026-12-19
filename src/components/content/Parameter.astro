@@ -1,5 +1,6 @@
 ---
 import Specification from './Specification.astro';
+import { repairFragment } from '../../lib/mugen/links.mjs';
 import registry from '../../data/engine-versions.json';
 import { environmentLabel } from '../../lib/mugen/versions.mjs';
 import { describeDefault, hasRequirementVariants } from '../../lib/mugen/defaults.mjs';
@@ -59,7 +60,7 @@ const anchor = (param, index) => 'parameter-' + param.parameter.replace(/[^a-zA-
           {Array.isArray(param.possible_value?.[0]) ? <div class="possible-value">
             <table>
               <thead><tr>{param.possible_value[0].map(cell => <th scope="col" set:html={cell} />)}</tr></thead>
-              <tbody>{param.possible_value.slice(1).map(row => <tr>{row.map(cell => <td set:html={cell} />)}</tr>)}</tbody>
+              <tbody>{param.possible_value.slice(1).map(row => <tr>{row.map(cell => <td set:html={repairFragment(cell)} />)}</tr>)}</tbody>
             </table>
           </div> : param.possible_value?.length > 0 && <p class="possible-value"><span class="meta-label">指定できる値</span> {param.possible_value.join(', ')}</p>}
           <Specification value={param} parameterNotes showPolicy={false} />

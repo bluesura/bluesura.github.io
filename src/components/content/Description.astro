@@ -1,6 +1,8 @@
 ---
+import { referenceUrl } from '../../lib/mugen/links.mjs';
 export interface Props {
   content: {
+    parameter_set?: string;
     description: string;
     associated_state?: string[];
     associated_trigger?: string[];
@@ -12,10 +14,10 @@ const { content } = Astro.props;
   <Fragment set:html={content.description} />
 
   {content.associated_state && content.associated_state.length > 0 && (
-    <div class="associated-trigger">関連するステートコントローラー： 
+    <div class="associated-trigger">{content.parameter_set === 'statedef' ? 'ほかの姿勢と変更方法' : '関連するステートコントローラー：'}{' '}
       {content.associated_state.map((state, index) => (
         <>
-          <a href={`./../State/${state}.html`}><code>{state}</code></a>
+          <a href={referenceUrl(`./../State/${state}.html`)}><code>{state}</code></a>
           {index < content.associated_state.length - 1 ? ', ' : ''}
         </>
       ))}
@@ -25,7 +27,7 @@ const { content } = Astro.props;
     <div class="associated-trigger">関連するトリガー： 
       {content.associated_trigger.map((trigger, index) => (
         <>
-          <a href={`./../Trigger/${trigger}.html`}><code>{trigger}</code></a>
+          <a href={referenceUrl(`./../Trigger/${trigger}.html`)}><code>{trigger}</code></a>
           {index < content.associated_trigger.length - 1 ? ', ' : ''}
         </>
       ))}

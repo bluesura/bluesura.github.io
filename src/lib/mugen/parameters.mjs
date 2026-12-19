@@ -1,3 +1,5 @@
+import stateDef from '../../data/statedef.json' with { type: 'json' };
+
 // Build a display view without changing the retained legacy text or copying evidence into the view fields.
 function documentedParameter(parameter) {
   const { documentation, ...fields } = parameter;
@@ -24,6 +26,19 @@ const publicParameters = (parameters, anchors = {}) => {
   return parameters.flatMap((parameter, index) => parameter.visibility === 'internal' ? [] : [{ ...parameter, anchor_index: parameter.anchor_index ?? index }]);
 };
 export function effectiveParameters(content, common = []) {
+  if (content.parameter_set === 'statedef') {
+    // Preserve per-page media, old metadata, unknown fields and any future local extensions.
+    const local = new Map((content.parameter ?? []).map(item => [item.parameter, item]));
+    const shared = stateDef.map(item => {
+      const original = local.get(item.parameter);
+      local.delete(item.parameter);
+      return documentedParameter({
+        parameter_type: 'optional', ...original, ...item,
+        documentation: { ...item.documentation, ...original?.documentation },
+      });
+    });
+    return publicParameters([...shared, ...Array.from(local.values(), documentedParameter)], content.documentation?.parameter_anchor_indices);
+  }
   const parameters = (content.parameter ?? []).map(documentedParameter);
   if (content.category !== 'state') return publicParameters(parameters, content.documentation?.parameter_anchor_indices);
   for (const shared of common) {

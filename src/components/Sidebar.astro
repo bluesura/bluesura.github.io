@@ -108,7 +108,12 @@ lifebars.sort((a, b) => (a.data.group || a.id).localeCompare(b.data.group || b.i
         <input type="checkbox" id="menu_bar01" class="accordion" />
         <ul id="links01">
           <li><a href="/MUGEN/document/State/">Top Page</a></li>
-          {stateControllers.map(item => (
+          <li><a href="/MUGEN/document/State/#StateDef">StateDef の姿勢指定</a></li>
+          {stateControllers.filter(item => item.data.category === 'statetype').map(item => (
+            <li><a href={`/MUGEN/document/State/${item.id}.html`}>Type = {item.data.state}</a></li>
+          ))}
+          <li><a href="/MUGEN/document/State/#Controllers">ステートコントローラー</a></li>
+          {stateControllers.filter(item => item.data.category === 'state').map(item => (
             <li>
               <a href={`/MUGEN/document/State/${item.id}.html`}>{item.data.state}</a>
             </li>

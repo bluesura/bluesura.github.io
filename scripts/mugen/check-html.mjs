@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 import { parse, parseFragment } from 'parse5';
 import { readArticle, findAll, attr, compactText, textContent } from './html.mjs';
 import { baselineCases, collections, documents, readJSON, pathFromRoot } from './files.mjs';
-import { normalizeDocument, effectiveNotes, isPublicNote, effectiveDescription } from '../../src/lib/mugen/normalize.mjs';
-import { copyLines } from '../../src/lib/mugen/defaults.mjs';
+import { normalizeDocument, effectiveNotes, isPublicNote, effectiveDescription, publicTemplate, questionExtras } from '../../src/lib/mugen/normalize.mjs';
+import { copyLines, describeDefault, hasRequirementVariants } from '../../src/lib/mugen/defaults.mjs';
 import { effectiveParameters } from '../../src/lib/mugen/parameters.mjs';
+import { referenceUrl, mediaUrl, questionUrl } from '../../src/lib/mugen/links.mjs';
+import { checkArticleLinks } from './links.mjs';
 
 const manifest = readJSON('tests/mugen/baseline/manifest.json');
 for (const route of manifest.routes) assert.ok(existsSync(pathFromRoot(`dist${route}`)), `Missing route: ${route}`);
+const localReferences = checkArticleLinks(manifest.routes);
+console.log(`Resolved ${localReferences} local article links and media references.`);
 const common = ['IgnoreHitPause', 'Persistent'].map(name => readJSON(`src/data/common/${name}.json`));
 const sampleNodes = document => {
   const section = findAll(document, node => attr(node, 'id') === 'CodeSample')[0];
@@ -42,6 +46,15 @@ for (const { collection, name, base } of cases) {
     const tree = parse(html);
     for (const entry of documents().filter(entry => entry.collection === collection && collection !== 'lifebars')) {
       assert.ok(rendered.links.some(link => link.href === entry.url), `${collection}: missing index link ${entry.url}`);
+      if (entry.data.category === 'statetype') {
+        const group = findAll(tree, node => attr(node, 'id') === 'StateDef')[0];
+        const section = findAll(group, node => attr(node, 'class') === 'section' && findAll(node, link => attr(link, 'href') === entry.url).length)[0];
+        assert.ok(section, `${entry.url}: StateDef grouping`);
+        assert.equal(compactText(section.childNodes.find(n => n.tagName === 'h3')), 'Type = ' + entry.data.state);
+        assert.equal(compactText(section.childNodes.find(n => n.tagName === 'div')), compactText(parseFragment(effectiveDescription(entry.data))));
+        assert.equal(findAll(section, n => attr(n, 'class') === 'code').length, 0);
+        continue;
+      }
       if (entry.data.documentation) {
         const section = findAll(tree, node => node.tagName === 'div' && attr(node, 'class') === 'section' && findAll(node, child => child.tagName === 'h2' && findAll(child, link => attr(link, 'href') === entry.url).length).length)[0];
         const description = section?.childNodes.find(node => node.tagName === 'div');
@@ -74,6 +87,10 @@ for (const { collection, name, base } of cases) {
   const before = readJSON(`${base}/rendered/${collection}/${name}.json`);
   const source = readJSON(`src/content/${collection}/${name}.json`);
   const current = normalizeDocument(source, common);
+  if (source.parameter_set === 'statedef') {
+    assert.deepEqual(rendered.code.map(line => line.replace(/\s+/g, ' ')), copyLines(current, current.parameter).map(line => line.replace(/\s+/g, ' ')), `${name}: StateDef template`);
+    assert.ok(rendered.sections.includes('LoadParameter'), `${name}: StateDef load order`);
+  }
   const hidden = [source, ...(source.parameter ?? [])].flatMap(value => effectiveNotes(value).filter(note => !isPublicNote(note)));
   const sourceNotes = [source, ...(source.parameter ?? [])].flatMap(effectiveNotes);
   const hasOnlyInternalNotes = sourceNotes.length > 0 && sourceNotes.every(note => !isPublicNote(note));
@@ -121,13 +138,14 @@ for (const { collection, name, base } of cases) {
     `${name}: lost section #${id}`,
   );
   for (const link of before.links) assert.ok(
-    rendered.links.some(candidate => candidate.href === link.href && candidate.text === link.text)
+    rendered.links.some(candidate => candidate.href === referenceUrl(link.href) && candidate.text === link.text)
+      || (!link.href && !link.text && ['StandBy', 'BeginAction'].includes(name) && rendered.text.includes('引用記事の登録はありません。'))
       || hiddenLinks.some(candidate => candidate.href === link.href && candidate.text === link.text)
       || (link.href === '#CodeSample' && internalSampleIndices.length > 0 && !current.code_sample.length)
       || (link.href === '#Version' && hasOnlyInternalNotes),
     `${name}: lost link ${link.href}`,
   );
-  for (const src of before.media.filter(Boolean)) assert.ok(rendered.media.includes(src) || hiddenMedia.includes(src), `${name}: lost media ${src}`);
+  for (const src of before.media.filter(Boolean)) assert.ok(rendered.media.includes(mediaUrl(src)) || hiddenMedia.includes(src), `${name}: lost media ${src}`);
   const text = compactText(parseFragment(current.description));
   assert.ok(rendered.text.includes(text), `${name}: lost effective description`);
   for (const [index, entry] of (legacy.version ?? []).entries()) {
@@ -136,7 +154,10 @@ for (const { collection, name, base } of cases) {
     if (publicContent) assert.ok(rendered.text.includes(compactText(parseFragment(publicContent))), `${name}: lost public history`);
   }
   // Lifebars use their own schema and renderer; compare their complete article text.
-  if (collection === 'lifebars') assert.equal(rendered.text, before.text, `${name}: lifebar changed`);
+  if (collection === 'lifebars') {
+    const expected = name === 'BeginAction' ? before.text.replace('引用記事', '引用記事の登録はありません。') : before.text;
+    assert.equal(rendered.text, expected, `${name}: lifebar changed`);
+  }
   if (source.category === 'state') {
     assert.deepEqual(rendered.code.map(line => line.replace(/\s+/g, ' ')), copyLines(current, current.parameter).map(line => line.replace(/\s+/g, ' ')), `${name}: copy text differs from model`);
     const tree = parse(html);
@@ -148,6 +169,15 @@ for (const { collection, name, base } of cases) {
     if (name === 'Helper') assert.ok(rendered.code.some(line => /^; Size.XScale/.test(line)), 'Helper inherited assignment must be commented');
   }
   const document = parse(html);
+  if (collection !== 'lifebars') {
+    const templates = findAll(document, node => attr(node, 'id') === 'SampleCode');
+    const lines = publicTemplate(source);
+    assert.equal(templates.length, Number(lines.length > 0), `${name}: template publication`);
+    if (lines.length) {
+      assert.deepEqual(findAll(templates[0], node => node.tagName === 'li').map(textContent), lines, `${name}: template`);
+      if (source.sample_code.description) assert.ok(compactText(templates[0]).includes(source.sample_code.description), `${name}: template instructions`);
+    }
+  }
   if (collection !== 'lifebars' && source.code_sample) {
     const samples = sampleNodes(document);
     assert.equal(samples.length, current.code_sample.length, `${name}: wrong public sample count`);
@@ -169,8 +199,16 @@ for (const { collection, name, base } of cases) {
     for (const [i, item] of current.qanda.entries()) {
       const heading = findAll(entries[i], node => node.tagName === 'h3')[0];
       assert.equal(compactText(heading), item.q.trim(), `${name}: public Q&A order/question`);
-      const answer = { childNodes: entries[i].childNodes.filter(node => !['h3', 'hr'].includes(node.tagName)) };
+      const { comment, references } = questionExtras(item);
+      const extras = node => attr(node, 'class')?.split(' ').some(c => c === 'faq-comment' || c === 'faq-references');
+      const answer = { childNodes: entries[i].childNodes.filter(node => !['h3', 'hr'].includes(node.tagName) && !extras(node)) };
       assert.equal(compactText(answer), compactText(parseFragment(item.a)), `${name}: public Q&A answer changed`);
+      const extraNodes = entries[i].childNodes.filter(extras);
+      assert.deepEqual(extraNodes.filter(n => n.tagName === 'div').map(compactText),
+        comment ? [compactText(parseFragment(comment))] : [], `${name}: Q&A supplement`);
+      const links = extraNodes.flatMap(n => findAll(n, child => child.tagName === 'a'));
+      assert.deepEqual(links.map(n => [compactText(n), attr(n, 'href')]),
+        references.map(ref => [ref.title, questionUrl(ref.url)]), `${name}: Q&A references`);
     }
   }
   if (source.documentation) {
@@ -206,6 +244,26 @@ for (const { collection, name, base } of cases) {
     if (source.documentation.evidence?.comment) assert.ok(!html.includes(source.documentation.evidence.comment), `${name}: description evidence leaked`);
   }
   const parameterEntries = findAll(document, node => attr(node, 'class') === 'parameter-entry');
+  if (collection !== 'lifebars') {
+    const parameters = current.parameter.filter(p => p.parameter);
+    assert.equal(parameterEntries.length, parameters.length, `${name}: parameter count`);
+    const order = findAll(document, node => attr(node, 'class') === 'load-order-table');
+    assert.equal(order.length, Number(source.category !== 'trigger' && current.parameter.length > 0), `${name}: loading table`);
+    if (order.length) {
+      const rows = findAll(order[0], node => node.tagName === 'tr').slice(1);
+      const compact = value => value.trim().replace(/\s+/g, ' ');
+      assert.deepEqual(rows.map(row => findAll(row, n => n.tagName === 'code').map(compactText)),
+        current.parameter.map(p => [compact(p.parameter), compact((p.load_priority ?? ['?']).join(', '))]), `${name}: loading order`);
+    }
+    for (const [i, p] of parameters.entries()) {
+      const meta = cls => findAll(parameterEntries[i], node => attr(node, 'class') === cls).map(compactText);
+      const expected = describeDefault(p).trim().replace(/\s+/g, ' ');
+      assert.deepEqual(meta('default-value'), expected ? [expected] : [], `${name}.${p.parameter}: default`);
+      const label = hasRequirementVariants(p) ? '省略可否はバージョンによる' :
+        ({ required: '省略不可', instead: '代替書式' })[p.parameter_type];
+      assert.deepEqual(meta('parameter-requirement'), label ? [label] : [], `${name}.${p.parameter}: requirement`);
+    }
+  }
   for (const i of internalParameterIndices) {
     const key = source.parameter[i].parameter;
     if (current.parameter.some(parameter => parameter.parameter === key)) continue;
@@ -271,5 +329,5 @@ for (const { collection, name, base } of cases) {
   results.push({ collection, name, preserved: true, sections: rendered.sections, code: rendered.code });
 }
 mkdirSync(pathFromRoot('artifacts/mugen'), { recursive: true });
-writeFileSync(pathFromRoot('artifacts/mugen/html-report.json'), JSON.stringify({ routes: manifest.routes.length, pages: results }, null, 2) + '\n');
+writeFileSync(pathFromRoot('artifacts/mugen/html-report.json'), JSON.stringify({ routes: manifest.routes.length, localReferences, pages: results }, null, 2) + '\n');
 console.log(`Checked ${manifest.routes.length} existing routes and ${results.length} representative/index pages.`);

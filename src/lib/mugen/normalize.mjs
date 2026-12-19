@@ -12,6 +12,15 @@ export const publicImages = content => (content.images ?? []).filter(image => im
 export const publicCodeSamples = content => (content.code_sample ?? []).filter(sample => sample.visibility !== 'internal');
 export const publicQandA = content => (content.qanda ?? []).filter(item => item.visibility !== 'internal');
 export const publicQuotes = content => (content.quote ?? []).filter(item => item.visibility !== 'internal');
+// The legacy template was never displayed. Publish only explicitly reviewed examples.
+export const publicTemplate = content => content.sample_code?.visibility === 'public' ? content.sample_code.code : [];
+export function questionExtras(item) {
+  const hidden = field => item.visibility === 'internal' || item.hide_legacy?.includes(field);
+  return {
+    comment: hidden('c') ? undefined : item.c,
+    references: hidden('r') ? [] : (item.r ?? []).filter(ref => ref.visibility !== 'internal'),
+  };
+}
 
 export function effectiveNotes(content) {
   const notes = content.notes ?? [];

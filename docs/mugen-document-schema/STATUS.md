@@ -1,6 +1,12 @@
 # 移行状況
 
-更新日: 2026-10-09
+## 統合レビューと StateDef 移行後
+
+State Controller 92件、Trigger 142件、StateDef 5件の合計239件に追加型の移行を実施しました。残る別範囲は Lifebar 19件です。Lifebar は今回、画像・参照の修復だけ行いました。旧 JSON の削除、全体の UI・UX 設計、本番反映、実機検証は未実施です。
+
+[統合レビュー記録](INTEGRATION_REVIEW.md) に37ページの分類、画像とリンクの修復、StateDef の共通設定と検証項目を記載しています。次のデータ移行は Lifebar の LifeBar・Round・BeginAction から開始できます。全体の UI・UX 設計ではリファレンスの探し方と制作中の使い勝手を検討します。実機検証ハーネスはサイト全体の作業後に扱います。
+
+## 初回移行完了時の記録（2026-10-09）
 
 作業ブランチ: `codex/mugen-schema-v2-migration`
 

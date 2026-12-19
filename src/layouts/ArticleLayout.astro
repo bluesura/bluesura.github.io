@@ -15,7 +15,7 @@ import LoadParameter from '../components/content/LoadParameter.astro';
 import Quote from '../components/content/Quote.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import Specification from '../components/content/Specification.astro';
-import { normalizeDocument, isPublicNote } from '../lib/mugen/normalize.mjs';
+import { normalizeDocument, isPublicNote, publicTemplate } from '../lib/mugen/normalize.mjs';
 import { versionLabel } from '../lib/mugen/versions.mjs';
 import registry from '../data/engine-versions.json';
 import ignoreHitPause from '../data/common/IgnoreHitPause.json';
@@ -28,6 +28,9 @@ export interface Props {
 const { entry, pageCategory } = Astro.props;
 const content = normalizeDocument(entry.data, [ignoreHitPause, persistent]);
 const parameter = content.parameter;
+const isStateDef = content.parameter_set === 'statedef';
+const hasControllerSections = content.category === 'state' || isStateDef;
+const template = publicTemplate(content);
 const introduced = content.page.introduced_in === null ? '' : content.page.introduced_in ? versionLabel(content.page.introduced_in, registry) : content.page.version;
 
 // --- ページ固有のロジック ---
@@ -46,7 +49,7 @@ const contentBasePath = entry.collection === 'state-controllers' ? 'State' : 'Tr
 ---
 
 <BaseLayout
-  pageTitle={content.page.title}
+  pageTitle={isStateDef ? 'MUGEN StateDef' : content.page.title}
   pageSubtitle={content.state || content.trigger}
   pageCategory={pageCategory}
   description={content.description?.replace(/<[^>]*>?/gm, '') || content.summary?.replace(/<[^>]*>?/gm, '')}
@@ -90,7 +93,7 @@ const contentBasePath = entry.collection === 'state-controllers' ? 'State' : 'Tr
     <div class="entry-title" itemprop="name">
       <div>
         <h1 id={content.state || content.trigger}>
-          {entry.collection === 'state-controllers' 
+          {isStateDef ? `StateDef · Type = ${content.state}` : entry.collection === 'state-controllers'
             ? `Type = ${content.state}` 
             : content.trigger
           }
@@ -112,11 +115,13 @@ const contentBasePath = entry.collection === 'state-controllers' ? 'State' : 'Tr
       <!-- メインコンテンツ部分 -->
       <div class="entry-content">
         <nav class="document-nav" aria-label="このページの内容">
+          {template.length > 0 && <a href="#SampleCode">ひな形</a>}
           <a href="#Parameter">{entry.collection === 'triggers' ? '引数' : 'パラメーター'}</a>
           {content.resolvedNotes.some(isPublicNote) && <a href="#Version">仕様・注意点</a>}
-          {content.category === 'state' && <a href="#DefaultParameter">コピペ用</a>}
+          {hasControllerSections && <a href="#DefaultParameter">コピペ用</a>}
+          {content.qanda?.length > 0 && <a href="#QandA">Q＆A</a>}
           {content.code_sample?.length > 0 && <a href="#CodeSample">使用例</a>}
-          {content.category === 'state' && <a href="#LoadParameter">読み込み順</a>}
+          {hasControllerSections && <a href="#LoadParameter">読み込み順</a>}
           {content.quote?.length > 0 && <a href="#Quote">引用記事</a>}
         </nav>
         
@@ -142,12 +147,17 @@ const contentBasePath = entry.collection === 'state-controllers' ? 'State' : 'Tr
 
         {/* 各コンテンツパーツのコンポーネントを呼び出す */}
         <Specification value={content} />
+        {template.length > 0 && <section id="SampleCode">
+          <h2>記述のひな形</h2>
+          {content.sample_code.description && <p>{content.sample_code.description}</p>}
+          <div class="code"><ul>{template.map(line => <li>{line}</li>)}</ul></div>
+        </section>}
         <Parameter parameter={parameter} collection={entry.collection}/>
         <Version notes={content.resolvedNotes} />
-        {content.category === "state" && <DefaultParameter content={content} />}
+        {hasControllerSections && <DefaultParameter content={content} />}
         <QandA qanda={content.qanda} />
         <CodeSample code_sample={content.code_sample} />
-        {content.category === "state" && <LoadParameter parameter={content.parameter} />}
+        {hasControllerSections && <LoadParameter parameter={content.parameter} />}
         <Quote quote={content.quote} />
         
         <!-- 日付・貢献者情報 -->

@@ -13,6 +13,9 @@ const allStates = await getCollection('state-controllers');
 
 // 2. state名でアルファベット順にソート
 allStates.sort((a, b) => a.data.state.localeCompare(b.data.state));
+const types = allStates.filter(entry => entry.data.category === 'statetype')
+  .sort((a, b) => 'SCALU'.indexOf(a.data.state) - 'SCALU'.indexOf(b.data.state));
+const controllers = allStates.filter(entry => entry.data.category === 'state');
 
 // 3. ページ全体の情報を定義
 const pageTitle = "State Controller Reference";
@@ -33,12 +36,25 @@ function formatParam(param: string, maxLength = 27): string {
     <article class="entry hentry mugen-document">
       <header class="entry-header">
         <div class="entry-title">
-          <h1>ステートコントローラー一覧</h1>
+          <h1>StateDef とステートコントローラー一覧</h1>
         </div>
       </header>
 
       <div class="entry-content">
-        {allStates.map(entry => {
+        <nav class="document-nav" aria-label="一覧の分類">
+          <a href="#StateDef">StateDef（{types.length}）</a>
+          <a href="#Controllers">ステートコントローラー（{controllers.length}）</a>
+        </nav>
+        <section id="StateDef">
+          <h2>StateDef の姿勢指定</h2>
+          <p>ステート開始時の姿勢を選ぶと、共通の設定項目とその姿勢のひな形を確認できます。</p>
+          {types.map(({ id, data }) => <div class="section">
+            <h3><a href={`/MUGEN/document/State/${id}.html`}>Type = {data.state}</a></h3>
+            <div set:html={effectiveDescription(data)} />
+          </div>)}
+        </section>
+        <h2 id="Controllers">ステートコントローラー</h2>
+        {controllers.map(entry => {
           const content = entry.data;
           return (
             <div class="section">
@@ -46,16 +62,9 @@ function formatParam(param: string, maxLength = 27): string {
               <div set:html={effectiveDescription(content)}></div>
               <div class="code" contenteditable="true">
                 <ul>
-                  {content.category === "state" && (
-                    <>
-                      <li>[State]</li>
-                      <li>{formatParam('Type')} = {content.state}</li>
-                      <li>{formatParam('Trigger1')} = 1</li>
-                    </>
-                  )}
-                  {content.category === "statetype" && (
-                    <li>[StateDef 『正の整数』]</li>
-                  )}
+                  <li>[State]</li>
+                  <li>{formatParam('Type')} = {content.state}</li>
+                  <li>{formatParam('Trigger1')} = 1</li>
                   
                   {effectiveParameters(content, [ignoreHitPause, persistent]).map(param => {
                     if (!param.parameter) return null; // 空のパラメータはスキップ

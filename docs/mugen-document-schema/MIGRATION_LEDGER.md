@@ -1,5 +1,7 @@
 # 移行台帳と次の展開条件
 
+**統合レビュー後の追記**　現状は [統合レビュー記録](INTEGRATION_REVIEW.md) と [STATUS.md](STATUS.md) を参照。以下にある Explod の旧画像と Const の旧アンカーは、JSON の原文を保持したまま表示先を修正済み。StateDef 5件も移行済み。旧ひな形と Q&A 補足については公開範囲を個別に決定した。
+
 2026-09-06 時点。自動集計は `npm run mugen:inventory` で再生成します。`artifacts/mugen/inventory.json` は全258件の公開 URL、状態、未対応履歴、未確認項目、旧データに残る未表示フィールドを記録します。
 
 2026-09-07 追記: 管理者の指示により `research` / `visibility: internal` と evidence は HTML に掲載せず、JSON に保持します。既存の読み込み順は基本的に検証済みとの確認を受け、既知の値の根拠を `maintainer_report` に修正しました。エージェントによる再実測とは区別し、`?` は残しています。以下の「未検証」は初回移行時の記録であり、既知の読み込み順を一律に未検証とする判断は撤回しました。

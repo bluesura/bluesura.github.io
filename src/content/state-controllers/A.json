@@ -1,5 +1,7 @@
 {
 	"page": {
+		"engine": "mugen",
+		"introduced_in": null,
 		"title": "MUGEN State Controller",
 		"subtitle": "A",
 		"target": "ステート実行者自身",
@@ -11,6 +13,28 @@
 	},
 
 	"state": "A",
+	"parameter_set": "statedef",
+	"documentation": {
+		"page_category": "StateDef の姿勢指定（空中）",
+		"description": "<p><code>Type = A</code> は、ステート開始時に空中（Air）として扱います。地面にいても被弾時の反応は空中扱いです。重力と着地の自動処理を使う場合は <code>Physics = A</code> も指定します。</p>",
+		"evidence": {
+			"status": "confirmed", "basis": ["official_document", "community_documentation"],
+			"source_refs": ["statedef-10", "statedef-11", "chaos-state"]
+		}
+	},
+	"notes": [
+		{
+			"kind": "behavior",
+			"content": "Type は姿勢、MoveType は行動、Physics は摩擦や重力などの自動処理を指定します。省略時はそれぞれ S、I、N です。U は各項目で直前の設定を引き継ぐための指定です。",
+			"environment": {"engine":"mugen","runtime":["mugen-1.0","mugen-1.1"]},
+			"evidence": {"status":"confirmed","basis":["official_document","community_documentation"],"source_refs":["statedef-10","statedef-11","chaos-state"]}
+		},
+		{
+			"kind": "limitation", "legacy_index": 0,
+			"content": "旧資料では <code>RoundState = 3</code> または <code>4</code> の間、PowerAdd は読み込まれてもゲージは増減しないと報告されています。対象バージョンは未確認です。",
+			"evidence": {"status":"unverified","basis":[],"comment":"既存の version[0] の報告。実機での検証待ち。"}
+		}
+	],
 	"description": "<p>空中(Air)。地上にいてもAなら攻撃を受けると空中へ吹っ飛びます。</p>",
 	"images": [{"src": "A.gif", "width": "640", "height": "480", "alt": "MUGEN A"}],
 	"category": "statetype",
@@ -214,6 +238,9 @@
 		{"title": "Statedef冒頭でのパラメータ省略 - 虹格な海底宝物庫", "url": "http://mugenrick.seesaa.net/article/167227846.html"},
 		{"title": "ステイトデフの項目の説明 - 無限中学校", "url": "http://mug2.anikipedia.com/mugen_statedef.htm"},
 		{"title": "ステートのテンプレート - 神なき世界に人はみち", "url": "http://redandwhite.web.fc2.com/text/template.txt"},
-		{"title": "Statedef - M.U.G.E.M.解説", "url": "http://www.geocities.jp/byte10242048/new/010/014/014-1.html"}
+		{"title": "Statedef - M.U.G.E.M.解説", "url": "http://www.geocities.jp/byte10242048/new/010/014/014-1.html"},
+		{"id":"statedef-10","title":"StateDef — Elecbyte 1.0","url":"/MUGEN/document/Official/1.0/cns.html#details-on-statedef","source_type":"official_document"},
+		{"id":"statedef-11","title":"StateDef — Elecbyte 1.1 Beta 1","url":"/MUGEN/document/Official/1.1b1/cns.html#details-on-statedef","source_type":"official_document"},
+		{"id":"chaos-state","title":"Stateファイル — MUGEN CNS WIKI CHAOS","url":"https://w.atwiki.jp/mugencns/pages/47.html","source_type":"community_documentation"}
 	]
 }

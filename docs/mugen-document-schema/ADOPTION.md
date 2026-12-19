@@ -1,5 +1,9 @@
 # v2 の採用範囲と実装上の決定
 
+## 統合レビュー後の追加仕様
+
+[統合レビュー](INTEGRATION_REVIEW.md) で StateDef 5件の `parameter_set`、State・Trigger のひな形の明示公開、公開 Q&A の補足と参考資料、本文の旧 URL 解決を採用しました。以下の初期移行記録と異なる場合は、[現行ガイド](../../src/data/about_mugen-template-all.md) を優先します。
+
 2026-09-06、段階的移行を開始しました。設計案全体の完成を意味しません。進捗は [STATUS.md](STATUS.md) に記録します。
 
 ## 有効な配置

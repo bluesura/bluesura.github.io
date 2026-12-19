@@ -1,5 +1,11 @@
 # MUGEN ドキュメントJSONテンプレート仕様ガイド (改訂版)
 
+> 統合レビュー後の追加仕様は [公開項目と StateDef](../../docs/mugen-document-schema/INTEGRATION_REVIEW.md) を参照してください。旧フィールドと内部資料は引き続き保持します。
+
+### StateDef の姿勢指定
+
+既存の `category: "statetype"` に `parameter_set: "statedef"` を追加します。`state` は S / C / A / L / U のいずれかです。既存の13項目を原位置に残し、`src/data/statedef.json` から名前で共通の表示順・省略値・読み込み順・説明を取得します。各ページの `parameter[].documentation` は同名の共通訂正より優先します。ステートコントローラー専用の共通2項目は追加しません。ひな形の Type は選択した姿勢です。省略値は全5ページで S です。
+
 > 2026-09-06: 旧形式を維持したまま v2 の任意フィールドを段階導入しています。新しい入力規則・新旧の優先順位は [v2 採用仕様](../../docs/mugen-document-schema/ADOPTION.md)、移行状況は [STATUS.md](../../docs/mugen-document-schema/STATUS.md) を参照してください。以下の旧フィールドは引き続き有効です。
 
 > 2026-09-07: `research` と `visibility: internal` の注記、`evidence` / `load_priority_evidence` は JSON に保持し、HTML へ出力しません。検証済みと公開可否は別に管理します。具体的な既定値の書式を曖昧な説明へ置き換えないでください。
@@ -154,6 +160,7 @@ LLM（大規模言語モデル）への指示や、ドキュメントデータ�
 ### コード記述 (`sample_code` vs `code_sample`)
 
 *   **`sample_code` [追記]:** 最も標準的な構文の「ひな形」を記述します。
+    State・Trigger では確認後に `sample_code.visibility` を `"public"` にした場合のみ表示します。省略時と `"internal"` は保存のみです。`sample_code.description` に使い方の補足をプレーンテキストで追加できます。Lifebar の設定一覧にはこの規則を適用しません。
     ```json
     "sample_code": {
         "code": [
@@ -187,6 +194,8 @@ LLM（大規模言語モデル）への指示や、ドキュメントデータ�
 
 ### FAQ (`qanda`) **[改訂]**
 質問 (`q`)、回答 (`a`) に加え、補足 (`c`) や参照 (`r`) が設定可能です。
+
+`qanda[].visibility: "internal"` は補足・参照を含む質問全体を非表示にします。公開する質問では `hide_legacy: ["c"]` や `["r"]` で旧補足または旧参照を個別に保留できます。`r[].visibility: "internal"` は該当する参照だけを非表示にします。内部の検証記録は `evidence` に保存してください。
 
 ```json
 "qanda": [

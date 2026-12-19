@@ -1,18 +1,31 @@
 ---
+import { questionExtras } from '../../lib/mugen/normalize.mjs';
+import { questionUrl } from '../../lib/mugen/links.mjs';
 export interface Props {
-  qanda?: { q: string; a: string; visibility?: 'public' | 'internal' }[];
+  qanda?: {
+    q: string;
+    a: string;
+    c?: string;
+    r?: { title: string; url: string; visibility?: 'public' | 'internal' }[];
+    hide_legacy?: ('c' | 'r')[];
+    visibility?: 'public' | 'internal';
+  }[];
 }
-const { qanda } = Astro.props;
+const questions = (Astro.props.qanda ?? []).map(item => ({ ...item, ...questionExtras(item) }));
 ---
-{qanda && qanda.length > 0 && (
+{questions.length > 0 && (
   <section id="QandA">
     <div class="section">
       <h2>Q＆A(よくある質問)</h2>
       <div>
-        {qanda.map(item => (
+        {questions.map(({ q, a, comment, references }) => (
           <>
-            <h3>{item.q}</h3>
-            <Fragment set:html={item.a} />
+            <h3>{q}</h3>
+            <Fragment set:html={a} />
+            {comment && <div class="supplement faq-comment" set:html={comment} />}
+            {references.length > 0 && <ul class="supplement faq-references" aria-label="回答の参考資料">
+              {references.map(ref => <li><a href={questionUrl(ref.url)}>{ref.title}</a></li>)}
+            </ul>}
             <hr>
           </>
         ))}

@@ -19,6 +19,11 @@
 }
 .index-links a { padding-block: .4rem; }
 .index-links a:first-child { font-family: var(--mono); }
+/* WOVN floats 16px above the bottom edge and is 34px tall on the live site.
+   Leave the search dialog and pages without the widget at their usual size. */
+:root:has(.wovn--position-bottom.wovn--position-left.type-floating) :is(#index-home #reference-index, #footer) {
+  padding-bottom: max(60px, 3.5rem);
+}
 .home-shortcuts { margin-top: 1rem; padding-block: .75rem; border-block: 1px solid var(--line); font-size: .9rem; }
 .home-shortcuts a:first-child { font: 600 .9rem var(--mono); }
 .section-heading { margin-top: 1.65rem; }

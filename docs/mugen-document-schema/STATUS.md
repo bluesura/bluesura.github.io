@@ -32,6 +32,7 @@ Lifebar の引用欄は1記事につき1か所です。MakeFont の旧本文の�
 1. `mugen:validate`、`mugen:inventory`、`mugen:test`、`build`、`mugen:check-html` を順に実行します。既存の公開パスを `gh-pages` と照合し、変更前の `master` と公開コミットを控えます。
 2. 作業ブランチの [検証](../../.github/workflows/validate-mugen.yml) が成功したコミットを `master` に反映します。[公開処理](../../.github/workflows/deploy-gh-pages.yml) が `dist/` を `gh-pages` に送り、GitHub Pages が配信します。
 3. 公開元のコミットを照合し、本番でトップ、各分野の記事、検索索引、ツール、資料室、連絡先、404 を確認します。MakeFont は「おまけ」と「ちょっと応用」の後に引用記事が6件並ぶことを確認します。
+4. 本番で左下の言語選択（WOVN）が表示された状態で、PC の索引から CNS Lint に移動できること、スマートフォン幅でフッター末尾の再利用条件を読めることを確認します。
 
 MUGEN 実機での検証ハーネスは Phase 7 で扱います。
 

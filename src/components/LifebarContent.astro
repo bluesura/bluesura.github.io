@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { elementSource, exampleLinks, guideOutline, lifebarParameters } from '../lib/mugen/lifebar.mjs';
-import { publicNotes, publicQandA, publicQuotes } from '../lib/mugen/normalize.mjs';
+import { elementSource, exampleLinks, guideOutline, lifebarParameters, lifebarQuotes } from '../lib/mugen/lifebar.mjs';
+import { publicNotes, publicQandA } from '../lib/mugen/normalize.mjs';
 import { repairFragment } from '../lib/mugen/links.mjs';
 import { environmentLabel } from '../lib/mugen/versions.mjs';
 import registry from '../data/engine-versions.json';
@@ -19,10 +19,10 @@ const example = content.lifebar?.example;
 const notes = publicNotes(content);
 const parameters = lifebarParameters(content);
 const lines = exampleLinks(example?.code ?? [], parameters);
-const guide = content.htm && guideOutline(content.htm);
+const quotes = lifebarQuotes(content);
+const guide = content.htm && guideOutline(content.htm, quotes);
 const legacy = content.sample_code?.code;
 const questions = publicQandA(content);
-const quotes = publicQuotes(content).filter(item => item.title.trim() !== '-' && (item.url || item.title));
 ---
 <Chapters primary={example ? 'Example' : 'Guide'} label={example ? '設定例' : '解説'}>
   <a href="./index.html">ライフバー一覧</a>

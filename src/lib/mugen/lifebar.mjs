@@ -1,4 +1,5 @@
 import { repairFragment } from './links.mjs';
+import { publicQuotes } from './normalize.mjs';
 
 export const lifebarTopics = {
   resources: '読み込むファイルとエフェクト',
@@ -49,9 +50,13 @@ export function exampleLinks(lines, parameters) {
   });
 }
 
-export function guideOutline(html) {
+export function lifebarQuotes(doc) {
+  return publicQuotes(doc).filter(item => item.title.trim() !== '-' && (item.url || item.title));
+}
+
+export function guideOutline(html, quotes) {
   const steps = [];
-  const body = guideBody(html).replace(/<h2>([^<]+)<\/h2>/gi, (_, label) => {
+  const body = guideBody(html, quotes).replace(/<h2>([^<]+)<\/h2>/gi, (_, label) => {
     const id = 'guide-step-' + (steps.length + 1);
     steps.push({ id, label });
     return `<h2 id="${id}">${label}</h2>`;
@@ -59,8 +64,17 @@ export function guideOutline(html) {
   return { body, steps };
 }
 
-export function guideBody(html) {
+export function guideBody(html, quotes = []) {
+  // MakeFont's original HTML stays intact in the source. Only move a list
+  // when every link and title is already present in the public bibliography.
+  const inlineQuotes = /<section><div><h2>引用記事<\/h2><ul>(.*?)<\/ul><\/div><\/section>/;
+  const link = /<li><a href='([^']+)' target='_blank'>([^<]+)<\/a><\/li>/g;
+  const body = html.replace(inlineQuotes, (section, items) => {
+    const remaining = items.replace(link, (entry, href, title) =>
+      quotes.some(q => q.url === href.replaceAll('&amp;', '&') && q.title === title) ? '' : entry);
+    return remaining.trim() ? section : '';
+  });
   // The page heading already holds the original title and anchor.
-  return repairFragment(html.replace(/^<h1\b[^>]*>[^<]*<\/h1>/i, '')
+  return repairFragment(body.replace(/^<h1\b[^>]*>[^<]*<\/h1>/i, '')
     .replace("<h3 id='apply'>ちょっと応用</h2>", "<h3 id='apply'>ちょっと応用</h3>"));
 }

@@ -10,7 +10,7 @@ import { effectiveParameters } from '../../src/lib/mugen/parameters.mjs';
 import { referenceUrl, mediaUrl, questionUrl } from '../../src/lib/mugen/links.mjs';
 import { checkSiteLinks } from './links.mjs';
 import { tools } from '../../src/lib/site.mjs';
-import { exampleLinks, guideBody, lifebarParameters } from '../../src/lib/mugen/lifebar.mjs';
+import { exampleLinks, guideBody, lifebarParameters, lifebarQuotes } from '../../src/lib/mugen/lifebar.mjs';
 
 function checkLifebar(rendered, source, legacy) {
   const tree = parseFragment(rendered.html);
@@ -42,7 +42,18 @@ function checkLifebar(rendered, source, legacy) {
     assert.deepEqual(byClass(entries[i], 'default-value').map(compactText), p.default ? [describeDefault(p)] : [], label + ': default');
     if (parameters.length > 1) assert.ok(rendered.links.some(link => link.href === '#' + p.parameter), label + ': directory');
   }
-  if (legacy.htm) assert.equal(compactText(byClass(byId('Guide')[0], 'lifebar-body')[0]), compactText(parseFragment(guideBody(legacy.htm))), name + ': guide text');
+  const quotes = lifebarQuotes(source);
+  const headings = findAll(tree, n => n.tagName === 'h2' && compactText(n) === '引用記事');
+  assert.equal(headings.length, Number(quotes.length > 0), name + ': citation heading count');
+  const citations = byId('Quote').flatMap(node => findAll(node, n => n.tagName === 'cite'));
+  const urls = quotes.map(q => referenceUrl(q.url)).filter(Boolean);
+  assert.equal(new Set(urls).size, urls.length, name + ': duplicate citation URL');
+  const renderedQuotes = citations.map(node => {
+    const link = findAll(node, n => n.tagName === 'a')[0];
+    return [textContent(node), link ? attr(link, 'href') : ''];
+  });
+  assert.deepEqual(renderedQuotes, quotes.map(q => [q.title || q.url, referenceUrl(q.url)]), name + ': public citations');
+  if (legacy.htm) assert.equal(compactText(byClass(byId('Guide')[0], 'lifebar-body')[0]), compactText(parseFragment(guideBody(legacy.htm, quotes))), name + ': guide text');
   if (legacy.qanda?.length) {
     assert.equal(byId('RoundState').length, 1);
     for (const item of legacy.qanda) assert.ok(compactText(byId('QandA')[0]).includes(compactText(parseFragment(item.a))), name + ': timeline');

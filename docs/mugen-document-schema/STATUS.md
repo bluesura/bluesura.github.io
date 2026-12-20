@@ -25,7 +25,15 @@
 - Lifebar 一覧の `Range.X` は簡易・全文ともに LifeBar、PowerBar、Simul LifeBar、Turns LifeBar の4件です。絞り込みから記事を開いて戻ったときの検索語・表示形式・位置も確認します。
 - 貼り付け確認では、Helper の継承行のコメントと空白、StateDef の姿勢、`Pos X` の空白、AnimElem の独立した条件、`[Time]` の設定例を照合します。
 
-本番反映は Phase 6、MUGEN 実機での検証ハーネスは Phase 7 で扱います。
+## Phase 6　公開準備と本番反映
+
+Lifebar の引用欄は1記事につき1か所です。MakeFont の旧本文の出典5件と 1.0 RC1 の更新履歴をまとめ、全19件で見出しの数、出典の題名とリンク先、URL の重複を検査します。
+
+1. `mugen:validate`、`mugen:inventory`、`mugen:test`、`build`、`mugen:check-html` を順に実行します。既存の公開パスを `gh-pages` と照合し、変更前の `master` と公開コミットを控えます。
+2. 作業ブランチの [検証](../../.github/workflows/validate-mugen.yml) が成功したコミットを `master` に反映します。[公開処理](../../.github/workflows/deploy-gh-pages.yml) が `dist/` を `gh-pages` に送り、GitHub Pages が配信します。
+3. 公開元のコミットを照合し、本番でトップ、各分野の記事、検索索引、ツール、資料室、連絡先、404 を確認します。MakeFont は「おまけ」と「ちょっと応用」の後に引用記事が6件並ぶことを確認します。
+
+MUGEN 実機での検証ハーネスは Phase 7 で扱います。
 
 ## Lifebar 移行後
 

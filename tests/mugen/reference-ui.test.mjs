@@ -4,7 +4,7 @@ import { documents, readJSON } from '../../scripts/mugen/files.mjs';
 import { catalogEntry } from '../../src/lib/mugen/catalog.mjs';
 import { fold, matchingArticlePaths, searchCatalog, suggestArticles } from '../../src/lib/mugen/search.mjs';
 import { publishedPath, reportLinks } from '../../src/lib/site.mjs';
-import { exampleLinks, lifebarParameters, guideOutline } from '../../src/lib/mugen/lifebar.mjs';
+import { exampleLinks, lifebarParameters, lifebarQuotes, guideOutline } from '../../src/lib/mugen/lifebar.mjs';
 import { displaySamples, hasCode, publicCodeSamples } from '../../src/lib/mugen/normalize.mjs';
 
 const common = ['IgnoreHitPause', 'Persistent'].map(name => readJSON('src/data/common/' + name + '.json'));
@@ -58,7 +58,22 @@ test('fight.def links distinguish components, team members and the spelling of o
   assert.equal(links('Time').find(link => link.key === 'FramesPerCount').target, 'FrameSperCount');
   assert.equal(links('Files').find(link => link.key === 'Font1').target, 'Font【FontNumber】');
   assert.equal(links('BeginAction').length, 0);
-  assert.equal(guideOutline(bar('MakeFont').htm).steps.length, 6);
+});
+
+test('MakeFont lists all five original references with the RC1 history outside the guide steps', () => {
+  const font = docs.find(d => d.data.title === 'MakeFont').data;
+  const quotes = lifebarQuotes(font);
+  assert.equal(quotes.length, 6);
+  assert.equal(quotes.at(-1).id, 'history-rc1');
+  const { body, steps } = guideOutline(font.htm, quotes);
+  assert.deepEqual(steps.map(step => step.label), ['準備', 'データ作成', 'フォント作成', '設定できる文字一覧', 'おまけ']);
+  assert.doesNotMatch(body, /引用記事/);
+  assert.match(body, /id='apply'>ちょっと応用<\/h3>/);
+  // An incomplete migration must not discard the old list.
+  for (const quote of quotes.slice(0, -1)) {
+    const incomplete = quotes.filter(q => q !== quote);
+    assert.match(guideOutline(font.htm, incomplete).body, /引用記事/);
+  }
 });
 
 test('the catalog covers all four families and only exposes public names and navigation data', () => {

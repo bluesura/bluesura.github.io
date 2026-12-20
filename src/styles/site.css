@@ -69,6 +69,22 @@
 .editions section:hover, .destination-list > a:hover { background: var(--wash); }
 .editions h3 { font: 600 1.03rem var(--mono); }
 .editions nav { gap: .35rem 1.35rem; font-weight: 600; font-size: .91rem; }
+.debug-keys {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: .65rem 1.25rem;
+  margin: 1rem 0;
+}
+.debug-keys dd { margin: 0; }
+.debug-keys kbd {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: .25rem;
+  padding: .12rem .38rem;
+  font: 600 .87rem var(--mono);
+}
 .destination-list span { color: var(--ink); font-size: .94rem; }
 .destination-list > a:hover { text-decoration: none; }
 .destination-list a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
@@ -125,4 +141,8 @@
 
 @container reader (max-width: 40rem) {
   .changes li, .destination-list > a, .editions section, .legacy-links dl { grid-template-columns: minmax(0, 1fr); }
+}
+@container reader (max-width: 26rem) {
+  .debug-keys { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .debug-keys dd { margin-bottom: .5rem; }
 }

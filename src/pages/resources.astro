@@ -11,14 +11,22 @@ const manuals = [
   ['cns.html', 'CNS'],
   ['sctrls.html', 'State'],
   ['trigger.html', 'Trigger'],
+  ['readme.txt', 'README'],
 ];
 const archive = '/MUGEN/document/Official/';
 ---
-<BaseLayout pageTitle="資料室" description="Elecbyte の MUGEN 同梱資料をバージョン別に読み比べるための入口と、すらの旧メモをまとめました。" url={Astro.url}>
+<BaseLayout pageTitle="資料室" description="MUGEN のバージョン別の同梱資料、コマ送りや画面保存の操作、動作確認時の注意点とすらの旧メモをまとめました。" url={Astro.url}>
   <div id="main-inner" class="site-page">
     <nav class="breadcrumb" aria-label="パンくず"><a href="/">Home</a><span>資料室</span></nav>
     <h1>資料室</h1>
     <p>記事と原文を見比べたいときは、使っている本体のバージョンを選んでください。保存資料は別タブで開きます。</p>
+    <nav class="inline-links" aria-label="資料室の目次">
+      <a href="#mugen">同梱資料</a>
+      <a href="#debug-keys">コマ送り・画面保存</a>
+      <a href="#safety">動作確認時の注意</a>
+      <a href="#notes">旧メモ</a>
+      <a href="#ikemen">IKEMEN GO</a>
+    </nav>
     <section id="mugen">
       <h2>Elecbyte MUGEN の同梱資料</h2>
       <p class="site-note">英語の原文です。本体の挙動と記載が違う場合は、各記事の「仕様・注意点」も参照してください。</p>
@@ -33,6 +41,33 @@ const archive = '/MUGEN/document/Official/';
           </nav>
         </section>)}
       </div>
+    </section>
+    <section id="debug-keys">
+      <h2>コマ送り・画面保存</h2>
+      <p>技の発生や残像の間隔を調べるときは、対戦画面でいったん止めて、1コマずつ進めます。</p>
+      <dl class="debug-keys">
+        <dt><kbd>Pause</kbd></dt><dd>一時停止。もう一度押すと再開します。</dd>
+        <dt><kbd>Scroll Lock</kbd></dt><dd>一時停止中に1コマ進めます。README では <code>ScrollLck</code> と表記されています。</dd>
+        <dt><kbd>Ctrl</kbd> + <kbd>D</kbd></dt><dd>デバッグ情報の表示を切り替えます。</dd>
+        <dt><kbd>Ctrl</kbd> + <kbd>C</kbd></dt><dd>攻撃判定・当たり判定などの表示を切り替えます。</dd>
+        <dt><kbd>F12</kbd></dt><dd>スクリーンショットを保存します。</dd>
+      </dl>
+      <p class="site-note">出典は <a href={archive + '1.0/readme.txt'} target="_blank" rel="noopener">1.0 の README</a> と
+        <a href={archive + '1.1b1/readme.txt'} target="_blank" rel="noopener">1.1 Beta 1 の README</a> の「IV. Game HotKeys」です。
+        Ctrl + D、Ctrl + C、F12 が効かない場合は <code>mugen.cfg</code> の <code>AllowDebugKeys</code> を確認してください。</p>
+      <p id="screenshot-format"><strong>F12 の保存形式は資料によって表記が異なります。</strong>
+        両方の README には <code>mugen?.pcx</code> とありますが、
+        <a href={archive + '1.0/history.html#version-1-0-rc4'} target="_blank" rel="noopener">1.0 RC4 の変更履歴</a>には PNG での保存を実装したとあります。
+        各版で実際に保存される形式は未確認です。</p>
+    </section>
+    <section id="safety">
+      <h2>動作確認時の注意</h2>
+      <h3 id="clipboard-report">旧版の Clipboard 系処理について</h3>
+      <p class="site-note">報告あり・実機未確認</p>
+      <p>古い WinMUGEN で、デバッグ表示の書式によってはメモリを破損するおそれがあるとの報告があります。
+        影響を受けるビルドの範囲は未確認です。出所や内容の分からないキャラクターは普段使う環境で起動しないでください。</p>
+      <p><a href="/Tools/cnslint.html">CNS Lint</a> では一部の危険な書式を警告します。
+        警告が出なくても安全性は保証できません。</p>
     </section>
     <section id="notes">
       <h2>すらの旧メモ・設定資料</h2>

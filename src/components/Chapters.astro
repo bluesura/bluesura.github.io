@@ -18,23 +18,28 @@ const { primary, label } = Astro.props;
   const menu = nav.querySelector('details')!;
   const summary = menu.querySelector('summary')!;
   const position = nav.querySelector('.reading-position')!;
-  const links = Array.from(menu.querySelectorAll('a[href^="#"]'));
+  const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
   const targets = links.map(link => document.getElementById(link.hash.slice(1))!);
   const headings = Array.from(document.querySelectorAll('.parameter-heading h3'));
-  const wide = matchMedia('(min-width: 1120px)');
+  // Keep the full row only when it fits at the reader's font size.
+  let wide = false;
   function resize() {
-    menu.open = wide.matches;
+    const expanded = nav.clientWidth >= 42 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (wide === expanded) return;
+    wide = expanded;
+    menu.open = wide;
+    nav.classList.toggle('expanded', wide);
   }
   resize();
-  wide.addEventListener('change', resize);
+  new ResizeObserver(resize).observe(nav);
   menu.addEventListener('click', event => {
-    if (!wide.matches && (event.target as Element).closest('a')) menu.open = false;
+    if (!wide && (event.target as Element).closest('a')) menu.open = false;
   });
   document.addEventListener('click', event => {
-    if (!wide.matches && !menu.contains(event.target as Node)) menu.open = false;
+    if (!wide && !menu.contains(event.target as Node)) menu.open = false;
   });
   document.addEventListener('keydown', event => {
-    if (!wide.matches && menu.open && event.key === 'Escape') {
+    if (!wide && menu.open && event.key === 'Escape') {
       menu.open = false;
       summary.focus();
     }
@@ -63,7 +68,7 @@ const { primary, label } = Astro.props;
       last = current;
     }
     const label = links[current]?.textContent;
-    const text = param ?? (!wide.matches && label !== primary ? label : '');
+    const text = param ?? (!wide && label !== primary ? label : '');
     if (position.textContent !== text) position.textContent = text;
   }
   updatePosition();

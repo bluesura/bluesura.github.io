@@ -6,15 +6,21 @@
     <button type="button" data-mode="full">全文</button>
   </div>
 </div>
+<p class="list-empty" hidden>
+  一致する記事がありません。<button type="button">絞り込みを解除</button>
+</p>
 <script>
-  import { fold } from '../lib/mugen/search.mjs';
+  import { fold, matchingArticlePaths } from '../lib/mugen/search.mjs';
+  import { catalog, type Entry } from '../scripts/catalog-data';
   const controls = document.querySelector<HTMLElement>('.list-controls')!;
   const article = controls.closest('article')!;
   const input = controls.querySelector('input')!;
   const count = controls.querySelector('span')!;
+  const empty = article.querySelector<HTMLElement>('.list-empty')!;
   const rows = Array.from(article.querySelectorAll<HTMLElement>('[data-list-entry]'), row => ({
-    row, key: fold(row.textContent ?? ''),
+    row, key: fold(row.textContent ?? ''), path: row.querySelector('a')!.pathname,
   }));
+  let entries: Entry[] = [];
   const saved = history.state?.listing;
   let mode = saved?.mode ?? 'compact';
   input.value = saved?.query ?? '';
@@ -22,9 +28,10 @@
   function apply() {
     article.classList.toggle('compact', mode === 'compact');
     const query = fold(input.value);
+    const matches = query ? matchingArticlePaths(entries, query) : null;
     let total = 0;
-    for (const { row, key } of rows) {
-      row.hidden = !key.includes(query);
+    for (const { row, key, path } of rows) {
+      row.hidden = !key.includes(query) && !matches?.has(path);
       if (!row.hidden) total++;
     }
     for (const group of article.querySelectorAll<HTMLElement>('[data-list-group]')) {
@@ -33,14 +40,26 @@
       if (link) link.hidden = group.hidden;
     }
     count.textContent = total + ' / ' + rows.length + ' 件';
+    empty.hidden = total > 0;
     controls.querySelectorAll('button').forEach(button =>
       button.setAttribute('aria-pressed', String(mode === button.dataset.mode)));
     history.replaceState({ ...history.state, listing: { mode, query: input.value } }, '');
   }
   input.addEventListener('input', apply);
+  empty.querySelector('button')!.addEventListener('click', () => {
+    input.value = '';
+    apply();
+    input.focus();
+  });
   controls.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
     mode = button.dataset.mode;
     apply();
   }));
   apply();
+  // Keep the rendered text searchable even when the catalog is unavailable.
+  catalog.then(items => {
+    const paths = new Set(rows.map(({ path }) => path));
+    entries = items.filter(item => paths.has(item.url));
+    if (input.value) apply();
+  }, () => {});
 </script>

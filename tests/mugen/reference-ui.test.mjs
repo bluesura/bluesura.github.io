@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { documents, readJSON } from '../../scripts/mugen/files.mjs';
 import { catalogEntry } from '../../src/lib/mugen/catalog.mjs';
-import { fold, searchCatalog, suggestArticles } from '../../src/lib/mugen/search.mjs';
+import { fold, matchingArticlePaths, searchCatalog, suggestArticles } from '../../src/lib/mugen/search.mjs';
 import { publishedPath, reportLinks } from '../../src/lib/site.mjs';
 import { exampleLinks, lifebarParameters, guideOutline } from '../../src/lib/mugen/lifebar.mjs';
 import { displaySamples, hasCode, publicCodeSamples } from '../../src/lib/mugen/normalize.mjs';
@@ -102,6 +102,15 @@ test('query normalization preserves syntax and recognizes public arguments and u
   assert.equal(query('GetHitVar(yvel)').articles[0].name, 'GetHitVar');
   assert.equal(query('GetHitVar(notAnArgument)').articles.length, 0);
   assert.deepEqual(query('飛び道具').articles.slice(0, 2).map(item => item.name), ['Helper', 'Projectile']);
+});
+
+test('list filters include public parameters omitted from short examples and count each article once', () => {
+  const bars = catalog.filter(entry => entry.kind === 'lifebar');
+  const paths = matchingArticlePaths(bars, 'Ｒａｎｇｅ．Ｘ');
+  assert.deepEqual([...paths].sort(), ['LifeBar', 'PowerBar', 'SimulLifeBar', 'TurnsLifeBar']
+    .map(name => '/MUGEN/document/Lifebar/' + name + '.html'));
+  assert.ok(matchingArticlePaths(catalog, 'GetHitVar(yvel)').has('/MUGEN/document/Trigger/GetHitVar.html'));
+  assert.deepEqual([...matchingArticlePaths(catalog, 'VarSet.value')], ['/MUGEN/document/State/VarSet.html']);
 });
 
 test('parameter results link to original anchors, including legacy spelling and alternative syntax', () => {

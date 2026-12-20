@@ -103,8 +103,8 @@
 .mugen-document .code .number { color: #ffd195; }
 .code-block { background: #142236; border-radius: 7px; margin-block: 1rem; }
 .code-bar, .code-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
-.code-bar { position: sticky; top: calc(var(--bar) + 54px); z-index: 1; color: white; background: #142236; border-radius: 6px 6px 0 0; border-bottom: 1px solid #3a4c64; padding: .45rem .8rem; font-size: .82rem; min-height: 46px; }
-.code-block li[id] { scroll-margin-top: 56px; }
+.code-bar { position: sticky; top: calc(var(--bar) + var(--chapter-height)); z-index: 1; color: white; background: #142236; border-radius: 6px 6px 0 0; border-bottom: 1px solid #3a4c64; padding: .45rem .8rem; font-size: .82rem; min-height: 46px; }
+.code-block li[id] { scroll-margin-top: max(56px, 3.3rem); }
 .code-actions { margin-left: auto; }
 .code-actions button { border-radius: 4px; color: #deeafd; padding: .16rem .55rem; border: 1px solid #526782; font-size: .8rem; }
 .code-actions [data-copy] { background: #294361; color: white; }
@@ -124,7 +124,7 @@
 .to-code a { display: inline-block; margin-left: .65rem; font-family: var(--mono); }
 #Guide .document-nav { margin-bottom: 1.25rem; }
 .mugen-document :is(.parameter-heading:has(:target), tr:target) { background: var(--selected); }
-.mugen-document #Parameter .parameter-meta th { width: 7.4em; }
+.mugen-document #Parameter .parameter-meta th { width: min(7.4em, 43%); }
 .mugen-document .entry-content .possible-value, .mugen-document .parameter-description { overflow-x: auto; }
 .mugen-document .entry-content iframe { max-width: 100%; }
 .mugen-document figure { margin: 1rem 0; }
@@ -144,14 +144,22 @@
 .lifebar-document .lifebar-body pre { overflow-x: auto; }
 .lifebar-document .lifebar-body h2:not(:first-child) { margin-top: 2rem; }
 @media (max-width: 641px) {
-  .code-block li[id] { scroll-margin-top: 88px; }
   .code-actions button { min-height: 36px; }
   .code-bar { padding: .35rem .55rem; }
-  .lifebar-document .lifebar-index a { grid-template-columns: 1fr; }
   .mugen-document .entry-content h2 { font-size: 1.18rem; }
   .mugen-document .parameter-heading h3 { font-size: 1rem; }
   .mugen-document .entry-content :is(th, td) { padding: .6rem; font-size: .84rem; }
   .mugen-document .specification-variants > ul > li { display: block; }
   .mugen-document .variant-environment { padding-block: .5rem; }
   .mugen-document .code ul { padding-left: 2.8rem; }
+}
+
+@container reader (max-width: 36rem) {
+  .code-block li[id] { scroll-margin-top: 5.2rem; }
+  .lifebar-document .lifebar-index a { grid-template-columns: minmax(0, 1fr); }
+}
+@container reader (max-width: 16rem) {
+  .code-bar { position: static; }
+  .code-block li[id] { scroll-margin-top: 0; }
+  .mugen-document .entry-content :is(th, td) { padding: .35rem; }
 }

@@ -1,6 +1,12 @@
 // Normalize only the search key. Never rewrite the spelling used for display, links or copying.
 export const fold = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 
+// A list has one row per article even when several parameters match.
+export function matchingArticlePaths(entries, query) {
+  const { articles, parameters } = searchCatalog(entries, query);
+  return new Set([...articles, ...parameters].map(match => match.url.split('#')[0]));
+}
+
 // GitHub Pages serves the same 404.html at any missing path. Only offer
 // links from the local catalog, without forwarding an arbitrary request URL.
 export function suggestArticles(entries, pathname) {

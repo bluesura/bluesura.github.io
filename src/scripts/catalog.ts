@@ -1,13 +1,6 @@
 import { groups } from '../lib/mugen/catalog.mjs';
 import { searchCatalog, suggestArticles } from '../lib/mugen/search.mjs';
-
-type Entry = {
-  kind: keyof typeof groups;
-  name: string;
-  url: string;
-  purpose: string;
-  parameter?: string;
-};
+import { catalog, type Entry } from './catalog-data';
 
 const search = document.querySelector<HTMLLabelElement>('.catalog-search')!;
 const input = search.querySelector('input')!;
@@ -23,6 +16,7 @@ const saved = history.state?.catalog;
 let group = saved?.group ?? '';
 let entries: Entry[];
 let indexScroll: number | undefined = saved?.scroll;
+let shortcutOrigin: HTMLElement | undefined;
 
 function positionResults(top?: number) {
   const active = results.querySelector<HTMLElement>('[aria-current="page"]');
@@ -47,6 +41,11 @@ function openIndex() {
   }
   input.focus({ preventScroll: true });
   input.select();
+}
+function restoreFocus(fallback?: HTMLElement) {
+  const origin = shortcutOrigin;
+  shortcutOrigin = undefined;
+  (origin?.isConnected ? origin : fallback)?.focus({ preventScroll: true });
 }
 function remember() {
   const catalog = { group, query: input.value, scroll: results.clientHeight ? results.scrollTop : indexScroll,
@@ -140,8 +139,8 @@ function render(restore = false) {
   if (restore && saved?.body && body) searchBody(body, saved.scroll);
 }
 
-function init(catalog: Entry[]) {
-  entries = catalog;
+function init(items: Entry[]) {
+  entries = items;
   const suggestions = document.getElementById('suggestions');
   if (suggestions) {
     const possible = suggestArticles(entries, location.pathname);
@@ -166,7 +165,8 @@ function init(catalog: Entry[]) {
   results.addEventListener('scroll', () => { indexScroll = results.scrollTop; }, { passive: true });
   dialogBar.querySelector('button')!.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
-    if (narrow.matches) openButton.focus({ preventScroll: true });
+    if (narrow.matches) restoreFocus(openButton);
+    else shortcutOrigin = undefined;
   });
   if (saved?.open && narrow.matches) openIndex();
   render(true);
@@ -193,7 +193,8 @@ function init(catalog: Entry[]) {
         return;
       }
       input.value = '';
-      input.blur();
+      if (shortcutOrigin?.isConnected) restoreFocus();
+      else input.blur();
       render();
     }
   });
@@ -202,7 +203,11 @@ function init(catalog: Entry[]) {
     if (event.key !== '/' || event.isComposing || event.metaKey || event.ctrlKey || event.altKey
       || target.closest('input, textarea, select, [contenteditable]') || !getSelection()?.isCollapsed) return;
     event.preventDefault();
+    if (!dialog.open) shortcutOrigin = target === document.body ? undefined : target;
     openIndex();
+  });
+  input.addEventListener('blur', () => {
+    if (!narrow.matches) shortcutOrigin = undefined;
   });
   for (const example of document.querySelectorAll<HTMLButtonElement>('[data-query]')) {
     example.hidden = false;
@@ -225,7 +230,6 @@ function init(catalog: Entry[]) {
   window.addEventListener('pagehide', remember);
 }
 
-fetch('/MUGEN/document/catalog.json')
-  .then(response => response.json())
+catalog
   .then(init)
   .catch(() => { count.textContent = '一覧から探す'; });

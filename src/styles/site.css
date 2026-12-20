@@ -108,7 +108,6 @@
 #footer-sub { padding-block: 1rem; }
 #footer [itemprop="author"] { padding-top: .85rem; border-top: 1px solid var(--line); }
 @media (max-width: 720px) {
-  .changes li, .destination-list > a, .editions section, .legacy-links dl { grid-template-columns: 1fr; }
   .legacy-links dl { gap: .2rem; }
   .legacy-links dt { margin-top: .8rem; }
   .editions nav { gap: .25rem 1rem; }
@@ -117,4 +116,8 @@
   #footer { padding: 1.15rem; }
   #footer-main, .home-shortcuts { gap: .15rem .85rem; }
   #footer-inner { gap: .9rem; }
+}
+
+@container reader (max-width: 40rem) {
+  .changes li, .destination-list > a, .editions section, .legacy-links dl { grid-template-columns: minmax(0, 1fr); }
 }

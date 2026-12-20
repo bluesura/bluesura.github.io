@@ -59,6 +59,29 @@ const catalog = readJSON('dist/MUGEN/document/catalog.json');
 const entries = new Map(catalog.map(entry => [entry.url, entry]));
 assert.equal(entries.size, catalog.length, 'duplicate search result URL');
 assert.equal(entries.size, documents().length, 'search index size');
+const pagefind = readJSON('dist/pagefind/pagefind-entry.json');
+assert.equal(pagefind.languages.ja.page_count, catalog.length, 'Pagefind must index only the detail articles');
+
+// All copy targets must come from the rendered, public code. AnimElem is the
+// exception to whole-block copying: each independent condition gets a button.
+let copyBlocks = 0;
+function checkCopyControls(document, url) {
+  const blocks = findAll(document, node => attr(node, 'class') === 'code-block');
+  for (const block of blocks) {
+    const code = findAll(block, node => attr(node, 'class') === 'code');
+    assert.equal(code.length, 1, url + ': ambiguous code block');
+    const lines = findAll(code[0], node => node.tagName === 'li').map(textContent);
+    assert.ok(lines.some(line => line.trim()), url + ': empty copy block');
+    const actions = findAll(block, node => attr(node, 'data-copy') !== undefined);
+    const single = url.endsWith('/Trigger/AnimElem.html') && attr(block.parentNode, 'id') === 'SampleCode';
+    const expected = single ? lines.flatMap((line, index) =>
+      line.trim() && !line.trimStart().startsWith(';') ? [String(index)] : []) : [''];
+    assert.deepEqual(actions.map(node => attr(node, 'data-copy')), expected, url + ': wrong copy targets');
+    assert.equal(findAll(block, node => node.tagName === 'textarea').length,
+      findAll(block, node => attr(node, 'data-edit') !== undefined).length, url + ': missing editor or button');
+    copyBlocks++;
+  }
+}
 const sampleNodes = document => {
   const section = findAll(document, node => attr(node, 'id') === 'CodeSample')[0];
   return section ? findAll(section, node => node.tagName === 'div' && node.childNodes?.some(child => child.tagName === 'h3')) : [];
@@ -89,6 +112,13 @@ for (const { collection, name, base } of cases) {
   const rendered = readArticle(html);
   if (name === 'index') {
     const tree = parse(html);
+    const rows = findAll(tree, node => attr(node, 'data-list-entry') !== undefined);
+    const indexUrls = rows.map(row => {
+      assert.equal(attr(row, 'hidden'), undefined, collection + ': item hidden before JavaScript');
+      return attr(findAll(row, node => node.tagName === 'a')[0], 'href');
+    });
+    assert.deepEqual(indexUrls.sort(), catalog.map(item => item.url)
+      .filter(url => url.startsWith('/MUGEN/document/' + collections[collection] + '/')).sort(), collection + ': static article index');
     for (const entry of documents().filter(entry => entry.collection === collection)) {
       if (collection === 'lifebars') {
         assert.ok(rendered.links.some(link => link.href === entry.url && link.text.includes(entry.data.lifebar.summary)), 'Missing Lifebar index entry: ' + entry.url);
@@ -218,6 +248,7 @@ for (const { collection, name, base } of cases) {
   }
   const document = parse(html);
   const url = '/MUGEN/document/' + collections[collection] + '/' + name + '.html';
+  checkCopyControls(document, url);
   const entry = entries.get(url);
   assert.deepEqual(entry, catalogEntry({ id: name, data: source }, common), name + ': search entry');
   const ids = new Set(findAll(document, node => attr(node, 'id')).map(node => attr(node, 'id')));
@@ -396,5 +427,6 @@ for (const { collection, name, base } of cases) {
   results.push({ collection, name, preserved: true, sections: rendered.sections, code: rendered.code });
 }
 mkdirSync(pathFromRoot('artifacts/mugen'), { recursive: true });
-writeFileSync(pathFromRoot('artifacts/mugen/html-report.json'), JSON.stringify({ routes: manifest.routes.length, localReferences, pages: results }, null, 2) + '\n');
+writeFileSync(pathFromRoot('artifacts/mugen/html-report.json'), JSON.stringify({ routes: manifest.routes.length, siteRoutes, tools: tools.map(t => t.href), localReferences, copyBlocks, pages: results }, null, 2) + '\n');
+console.log(`Checked ${copyBlocks} copy blocks, ${siteRoutes.length} site pages and ${tools.length} tool entry points.`);
 console.log(`Checked ${manifest.routes.length} existing routes and ${results.length} representative/index pages.`);

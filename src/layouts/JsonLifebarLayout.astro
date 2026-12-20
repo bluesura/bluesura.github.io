@@ -14,27 +14,24 @@ const { page, lifebar } = content;
 const heading = lifebarHeading(content);
 const topic = lifebar ? lifebarTopics[lifebar.topic] : page.category[1];
 ---
-<BaseLayout pageTitle={page.title} pageSubtitle={heading} pageCategory={topic}
+<BaseLayout pageTitle="Lifebar" pageSubtitle={heading}
   description={lifebar?.summary ?? content.description.replace(/<[^>]*>/g, '')} url={Astro.url}>
   <div id="main-inner">
-    <article class="entry hentry mugen-document lifebar-document js-entry-article">
+    <article class="mugen-document lifebar-document" data-pagefind-body>
+      <Breadcrumb level={page.level} pageTitle={page.title} topic={topic} />
       <header class="entry-header">
         <div class="entry-title" itemprop="name">
           <h1 id={content.title}>{heading}</h1>
-          <div class="category">
-            ライフバー / {topic}
-            {page.introduced_in && ' ・ ' + versionLabel(page.introduced_in, registry) + ' で追加'}
-          </div>
+          {lifebar && <p class="purpose" itemprop="articleBody">{lifebar.summary}</p>}
+          {page.introduced_in && <div class="category">{versionLabel(page.introduced_in, registry)} で追加</div>}
         </div>
       </header>
       <div class="entry-content">
-        {lifebar && <p itemprop="articleBody">{lifebar.summary}</p>}
         <LifebarContent content={content} />
         <footer class="supplement">
           公開日 <time class="published" itemprop="datePublished" datetime="2008-06-05">2008.06.05</time>
           {page.update && <> ・ 旧資料の更新日 <time class="updated" datetime={page.update.replace(/\./g, '-')}>{page.update}</time></>}
         </footer>
-        <Breadcrumb level={page.level} pageTitle={page.title} />
       </div>
     </article>
   </div>

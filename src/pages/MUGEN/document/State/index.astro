@@ -2,9 +2,10 @@
 // src/pages/MUGEN/document/State/index.astro
 
 import { getCollection } from 'astro:content';
+import ListControls from '../../../../components/ListControls.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { effectiveParameters } from '../../../../lib/mugen/parameters.mjs';
-import { effectiveDescription } from '../../../../lib/mugen/normalize.mjs';
+import { effectiveDescription, effectivePageCategory } from '../../../../lib/mugen/normalize.mjs';
 import ignoreHitPause from '../../../../data/common/IgnoreHitPause.json';
 import persistent from '../../../../data/common/Persistent.json';
 
@@ -33,7 +34,7 @@ function formatParam(param: string, maxLength = 27): string {
   url={Astro.url}
 >
   <div id="main-inner">
-    <article class="entry hentry mugen-document">
+    <article class="reference-list mugen-document">
       <header class="entry-header">
         <div class="entry-title">
           <h1>StateDef とステートコントローラー一覧</h1>
@@ -41,26 +42,31 @@ function formatParam(param: string, maxLength = 27): string {
       </header>
 
       <div class="entry-content">
+        <ListControls />
         <nav class="document-nav" aria-label="一覧の分類">
           <a href="#StateDef">StateDef（{types.length}）</a>
           <a href="#Controllers">ステートコントローラー（{controllers.length}）</a>
         </nav>
-        <section id="StateDef">
+        <section id="StateDef" data-list-group>
           <h2>StateDef の姿勢指定</h2>
           <p>ステート開始時の姿勢を選ぶと、共通の設定項目とその姿勢のひな形を確認できます。</p>
-          {types.map(({ id, data }) => <div class="section">
+          {types.map(({ id, data }) => <div class="section" data-list-entry>
             <h3><a href={`/MUGEN/document/State/${id}.html`}>Type = {data.state}</a></h3>
+            <span class="short-role">{effectivePageCategory(data)}</span>
             <div set:html={effectiveDescription(data)} />
           </div>)}
         </section>
-        <h2 id="Controllers">ステートコントローラー</h2>
+        <section id="Controllers" data-list-group>
+        <h2>ステートコントローラー</h2>
         {controllers.map(entry => {
           const content = entry.data;
           return (
-            <div class="section">
+            <div class="section" data-list-entry>
               <h2><a href={`/MUGEN/document/State/${entry.id}.html`}>{content.state}</a></h2>
+              <span class="short-role">{effectivePageCategory(content)}</span>
               <div set:html={effectiveDescription(content)}></div>
-              <div class="code" contenteditable="true">
+              <p class="format-note">書式　値の説明を含みます。記入用のコードは<a href={`./${entry.id}.html#DefaultParameter`}>詳細のコピペ用</a>へ。</p>
+              <div class="code" tabindex="0">
                 <ul>
                   <li>[State]</li>
                   <li>{formatParam('Type')} = {content.state}</li>
@@ -79,6 +85,7 @@ function formatParam(param: string, maxLength = 27): string {
             </div>
           )
         })}
+        </section>
       </div>
     </article>
   </div>

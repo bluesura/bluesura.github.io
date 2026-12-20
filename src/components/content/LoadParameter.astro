@@ -1,4 +1,5 @@
 ---
+import { parameterAnchor } from '../../lib/mugen/catalog.mjs';
 export interface Props {
   parameter?: { parameter: string; load_priority?: string[] }[];
 }
@@ -10,8 +11,8 @@ const { parameter = [] } = Astro.props;
     {parameter.length > 0 && <div class="load-order-table">
       <table>
         <thead><tr><th scope="col">パラメーター</th><th scope="col">読み込み順</th></tr></thead>
-        <tbody>{parameter.map(param => <tr>
-          <th scope="row"><code>{param.parameter}</code></th>
+        <tbody>{parameter.map((param, index) => <tr id={'order-' + parameterAnchor(param, index)}>
+          <th scope="row"><a href={'#' + parameterAnchor(param, index)}><code>{param.parameter}</code></a></th>
           <td><code>{(param.load_priority ?? ['?']).join(', ')}</code></td>
         </tr>)}</tbody>
       </table>

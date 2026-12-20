@@ -1,0 +1,35 @@
+---
+interface Props {
+  label: string;
+  lines: string[];
+  id?: string;
+  editable?: boolean;
+  html?: boolean;
+  individual?: boolean;
+  links?: ({ id: string; target: string } | undefined)[];
+}
+const { label, lines, id, editable, html, individual, links = [] } = Astro.props;
+---
+{lines.some(line => line.trim()) && <div class="code-block">
+  <div class="code-bar" data-pagefind-ignore>
+    <strong>{label}</strong>
+    <div class="code-actions" hidden>
+      <button type="button" data-wrap aria-pressed="false">折り返す</button>
+      {editable && <button type="button" data-edit aria-pressed="false">編集</button>}
+      {editable && <button type="button" data-reset hidden>元に戻す</button>}
+      {individual ? lines.map((line, index) => line.trim() && !line.trimStart().startsWith(';') &&
+        <button type="button" data-copy={index}>{index + 1}行目をコピー</button>) :
+        <button type="button" data-copy="" data-copy-example={id === 'FightDef' ? '' : undefined}>
+          {id === 'FightDef' ? '設定例をコピー' : 'コピー'}
+        </button>}
+    </div>
+    <span class="copy-status" role="status"></span>
+  </div>
+  <div class="code" id={id} tabindex="0" aria-label={label}>
+    <ul>{lines.map((line, i) => links[i]
+      ? <li id={links[i].id}><a href={'#' + links[i].target} title="この項目の解説へ">{line}</a></li>
+      : html ? <li set:html={line} /> : <li>{line}</li>)}</ul>
+  </div>
+  {editable && <textarea aria-label={label + 'を編集'} rows={Math.min(lines.length, 20)} spellcheck="false" wrap="off" hidden></textarea>}
+</div>}
+<script src="../../scripts/code-block.ts"></script>

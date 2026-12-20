@@ -1,14 +1,11 @@
-/* Reference articles only. Site header, colors, navigation and other pages retain their branding. */
 .mugen-document {
-  --doc-ink: #253444;
-  --doc-muted: #536477;
-  --doc-line: #dce4ec;
-  --doc-blue: #176db2;
-  --doc-wash: #f5f8fb;
-  color: var(--doc-ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --doc-ink: var(--ink);
+  --doc-muted: var(--gray);
+  --doc-line: var(--line);
+  --doc-blue: var(--blue);
+  --doc-wash: var(--wash);
 }
-.mugen-document .entry-content { font-size: 16px; line-height: 1.85; padding: 28px; }
+.mugen-document .entry-content { line-height: 1.85; }
 .mugen-document .entry-content > section { margin-block: 2.5rem; }
 .mugen-document .entry-content > section:first-child { margin-top: 0; }
 .mugen-document .entry-content h2 {
@@ -17,7 +14,6 @@
 }
 .mugen-document .entry-content h3 { font-size: 1.1rem; line-height: 1.55; margin: 1.5rem 0 .75rem; }
 .mugen-document .entry-content h4 { font-size: 1rem; }
-.mugen-document :is(section, h2, h3, h4, [id]) { scroll-margin-top: 5rem; }
 .mugen-document p { margin: 0 0 .9rem; }
 .mugen-document :is(ul, ol) { padding-left: 1.5rem; margin-block: .75rem 1.25rem; }
 .mugen-document li { margin-block: .35rem; }
@@ -31,10 +27,13 @@
   overflow-wrap: anywhere;
 }
 .mugen-document .category { color: var(--doc-muted); font-size: .85rem; line-height: 1.8; }
-.mugen-document .document-nav {
-  display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-bottom: 1.75rem;
-  padding-bottom: 1rem; border-bottom: 1px solid var(--doc-line); font-size: .88rem;
-}
+.required-links { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .45rem; margin-left: 1rem; }
+.required-links code { background: #fff4d9; color: #785009; }
+.nullary .entry-content > :is(#syntax, #Parameter), .short-example .entry-content > #CodeSample { margin-block: 1rem; }
+.nullary #Parameter .section { display: flex; gap: .55rem; font-size: .87rem; color: var(--gray); }
+.nullary #Parameter :is(h2,p) { font-size: inherit; line-height: inherit; margin: 0; padding: 0; border: 0; }
+.nullary #syntax h2, .short-example #CodeSample h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.short-example #CodeSample h3 { font-size: .97rem; margin: 0; }
 .mugen-document .associated-trigger { font-size: .88rem; color: var(--doc-muted); }
 .mugen-document .parameter-directory { margin-bottom: 1.5rem; padding: .75rem 1rem; background: var(--doc-wash); border: 1px solid var(--doc-line); border-radius: 4px; }
 .mugen-document summary { cursor: pointer; font-size: .9rem; font-weight: 600; }
@@ -92,17 +91,42 @@
 .mugen-document .load-order-table th:first-child { width: 65%; font-weight: 400; }
 .mugen-document .load-order-table code { background: none; padding: 0; color: inherit; }
 .mugen-document .supplement { font-size: .84rem; color: var(--doc-muted); }
-.mugen-document .code { margin-block: 1rem; max-width: 100%; border-radius: 4px; }
-.mugen-document .code ul { font-size: 13px; line-height: 1.8; color: #f3f4f6; background: #111827; padding: .9rem 1rem .9rem 3.2rem; border: 1px solid #344354; border-left-width: 1px; box-shadow: none; }
-.mugen-document .code li { padding-left: .75rem; line-height: 1.85; margin: 0; border-left-color: #526174; }
-.mugen-document .code li::marker { color: #aab8ca; }
-.mugen-document .code code { font-size: inherit; color: inherit; background: none; padding: 0; }
-.mugen-document .code li span[style*="#4CAF50"] { color: #7ee787 !important; }
-.mugen-document .code li span[style*="#E91E63"] { color: #ff6fae !important; }
-.mugen-document .code li span[style*="#f44336"] { color: #ff7b72 !important; }
-.mugen-document .code li span[style*="#3F51B5"] { color: #b9a1ff !important; }
-.mugen-document .code li span[style*="#03A9F4"] { color: #39c5ff !important; }
-.mugen-document .code li span[style*="#9E9E9E"] { color: #d1dae5 !important; }
+.mugen-document .code { overflow-x: auto; margin: 1rem 0; border-radius: 6px; background: #142236; color: #edf4ff; }
+.mugen-document .code ul { width: max-content; min-width: 100%; margin: 0; padding: .9rem 1rem .9rem 3.1rem; font: .87rem/1.85 var(--mono); list-style: decimal; }
+.mugen-document .code li { padding-left: .75rem; margin: 0; border-left: 1px solid #384d65; white-space: pre; min-height: 1.85em; }
+.mugen-document .code li::marker { color: #9db2ca; }
+.mugen-document .code li a { color: inherit; }
+.mugen-document .code li:target { background: #224c71; box-shadow: inset 3px 0 #82d7ff; }
+.mugen-document .code .keyword { color: #8dd8ff; }
+.mugen-document .code .section-name { color: #75e1c5; }
+.mugen-document .code .comment { color: #afc1d7; }
+.mugen-document .code .number { color: #ffd195; }
+.code-block { background: #142236; border-radius: 7px; margin-block: 1rem; }
+.code-bar, .code-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.code-bar { position: sticky; top: calc(var(--bar) + 54px); z-index: 1; color: white; background: #142236; border-radius: 6px 6px 0 0; border-bottom: 1px solid #3a4c64; padding: .45rem .8rem; font-size: .82rem; min-height: 46px; }
+.code-block li[id] { scroll-margin-top: 56px; }
+.code-actions { margin-left: auto; }
+.code-actions button { border-radius: 4px; color: #deeafd; padding: .16rem .55rem; border: 1px solid #526782; font-size: .8rem; }
+.code-actions [data-copy] { background: #294361; color: white; }
+.code-actions :is(button:hover, [aria-pressed=true]) { color: white; background: var(--band); }
+.mugen-document .code-block .code { margin: 0; }
+.code-block textarea { display: block; resize: vertical; width: 100%; padding: .75rem; border: 0; background: #142236; color: white; font: .87rem/1.85 var(--mono); }
+.mugen-document .wrapped .code ul { width: 100%; }
+.mugen-document .wrapped .code li { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Compact the alignment padding in a wrapped CNS template, preserving the source text. */
+#DefaultParameter .wrapped .code li { white-space: normal; }
+.mugen-document :is(.warning, .error, .decoration-font-line-red) { color: #a13030; font-weight: 600; }
+.mugen-document .decoration-font-highlight-red { background: #ffe2df; }
+.mugen-document :is(.advice, .decoration-font-line-green) { color: #076a5e; font-weight: 600; }
+.mugen-document .decoration-font-color-blue { color: var(--blue); }
+.copy-status:not(:empty) { width: 100%; color: #a7f3df; font-size: .84rem; }
+.to-code { margin-left: auto; font-size: .85rem; }
+.to-code a { display: inline-block; margin-left: .65rem; font-family: var(--mono); }
+#Guide .document-nav { margin-bottom: 1.25rem; }
+.mugen-document :is(.parameter-heading:has(:target), tr:target) { background: var(--selected); }
+.mugen-document #Parameter .parameter-meta th { width: 7.4em; }
+.mugen-document .entry-content .possible-value, .mugen-document .parameter-description { overflow-x: auto; }
+.mugen-document .entry-content iframe { max-width: 100%; }
 .mugen-document figure { margin: 1rem 0; }
 .mugen-document figcaption { font-size: .85rem; color: var(--doc-muted); margin-bottom: .4rem; }
 .mugen-document .entry-content :is(img, video) { max-width: 100%; height: auto; }
@@ -111,36 +135,23 @@
 .mugen-document #Quote ul { font-size: .88rem; overflow-wrap: anywhere; }
 .mugen-document #Quote li { line-height: 1.8; margin-bottom: .65rem; }
 .lifebar-document .lifebar-index { list-style: none; padding: 0; }
-.lifebar-document .lifebar-index li { border-bottom: 1px solid var(--doc-line); margin: 0; }
+.lifebar-document .lifebar-index > li { border-bottom: 1px solid var(--doc-line); margin: 0; padding: 0; }
 .lifebar-document .lifebar-index a { display: grid; grid-template-columns: minmax(10rem, 32%) 1fr; gap: .3rem 1rem; align-items: baseline; padding: .9rem .5rem; }
 .lifebar-document .lifebar-index a:hover { background: var(--doc-wash); text-decoration: none; }
 .lifebar-document .lifebar-index span { color: var(--doc-ink); font-size: .92rem; }
-.lifebar-document .example-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding-bottom: .65rem; margin-bottom: 1rem; border-bottom: 2px solid var(--doc-line); }
-.lifebar-document .example-heading h2 { padding: 0; margin: 0; border: none; }
-.lifebar-document .example-heading button { border: 1px solid var(--doc-blue); border-radius: 4px; background: white; color: var(--doc-blue); cursor: pointer; font: inherit; font-size: .88rem; padding: .4rem .85rem; }
-.lifebar-document .example-heading button:hover { background: var(--doc-wash); }
-.lifebar-document .copy-status { font-size: .88rem; color: var(--doc-blue); }
 .lifebar-document .legacy-example { margin-top: 1rem; padding: 1rem; border: 1px solid var(--doc-line); }
 .lifebar-document :is(.lifebar-body, .parameter-description, .description) { overflow-wrap: anywhere; overflow-x: auto; }
 .lifebar-document .lifebar-body pre { overflow-x: auto; }
 .lifebar-document .lifebar-body h2:not(:first-child) { margin-top: 2rem; }
 @media (max-width: 641px) {
+  .code-block li[id] { scroll-margin-top: 88px; }
+  .code-actions button { min-height: 36px; }
+  .code-bar { padding: .35rem .55rem; }
   .lifebar-document .lifebar-index a { grid-template-columns: 1fr; }
-  .mugen-document .entry-content { padding: 20px 18px; font-size: 15px; }
   .mugen-document .entry-content h2 { font-size: 1.18rem; }
   .mugen-document .parameter-heading h3 { font-size: 1rem; }
   .mugen-document .entry-content :is(th, td) { padding: .6rem; font-size: .84rem; }
   .mugen-document .specification-variants > ul > li { display: block; }
   .mugen-document .variant-environment { padding-block: .5rem; }
   .mugen-document .code ul { padding-left: 2.8rem; }
-}
-/* Keep reference text usable at tablet widths while retaining the desktop two-column layout. */
-@media (min-width: 642px) and (max-width: 1068px) {
-  .mugen-doc-page #container #content { width: calc(100% - 32px); }
-  .mugen-doc-page #main { width: calc(100% - 268px); }
-  .mugen-doc-page #sidebar #box2 { width: 252px !important; }
-}
-@media (min-width: 642px) and (max-width: 820px) {
-  .mugen-doc-page #main { width: 100%; float: none; }
-  .mugen-doc-page #sidebar #box2 { width: 100% !important; float: none; }
 }

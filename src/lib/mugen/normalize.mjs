@@ -10,6 +10,10 @@ export const effectiveAssociatedTriggers = content => content.documentation?.ass
 export const effectivePageCategory = content => content.documentation?.page_category ?? content.page?.category?.[1];
 export const publicImages = content => (content.images ?? []).filter(image => image.visibility !== 'internal');
 export const publicCodeSamples = content => (content.code_sample ?? []).filter(sample => sample.visibility !== 'internal');
+export const hasCode = sample => sample.code?.some(line => line.trim());
+// Visibility and the presence of displayable content are independent.
+export const displaySamples = content => publicCodeSamples(content).filter(sample =>
+  hasCode(sample) || sample.description?.trim() || Object.values(sample.media ?? {}).some(items => items?.length));
 export const publicQandA = content => (content.qanda ?? []).filter(item => item.visibility !== 'internal');
 export const publicQuotes = content => (content.quote ?? []).filter(item => item.visibility !== 'internal');
 // The legacy template was never displayed. Publish only explicitly reviewed examples.

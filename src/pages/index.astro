@@ -1,27 +1,45 @@
 ---
-// src/pages/index.astro (修正後)
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-// ページ固有のデータ
-const pageTitle = "Name = すら"; // ページ固有のタイトル
-const description = "MUGENのステートコントローラー・トリガー・ライフバーの記述について、ちょっとだけまとめてます。";
+const states = await getCollection('state-controllers');
+const groups = [
+  ['State Controller', 'State/#Controllers', states.filter(entry => entry.data.category === 'state').length],
+  ['StateDef', 'State/#StateDef', states.filter(entry => entry.data.category === 'statetype').length],
+  ['Trigger', 'Trigger/', (await getCollection('triggers')).length],
+  ['Lifebar', 'Lifebar/', (await getCollection('lifebars')).length],
+];
+const tasks = [
+  ['攻撃を当てたい', 'HitDef', 'State/HitDef'],
+  ['被弾時の速度を調べたい', 'GetHitVar', 'Trigger/GetHitVar'],
+  ['飛び道具を出したい', 'Projectile', 'State/Projectile'],
+  ['分身を動かしたい', 'Helper', 'State/Helper'],
+  ['ステートの経過時間を知りたい', 'Time', 'Trigger/Time'],
+  ['残り時間の表示を変えたい', '[Time]', 'Lifebar/Time'],
+  ['体力ゲージの長さを変えたい', '[LifeBar]', 'Lifebar/LifeBar'],
+  ['文字の画像からフォントを作りたい', 'MakeFont', 'Lifebar/MakeFont'],
+];
 ---
-<BaseLayout
-  pageTitle={pageTitle}
-  description={description}
-  url={Astro.url}
->
-  {/* この内側のコンテンツがすべてBaseLayoutの<slot />に挿入されます */}
-  <div id="main-inner">
+<BaseLayout pageTitle="Name = すら" url={Astro.url}>
+  <div id="main-inner" class="home">
     <section id="document">
-      <article class="entry hentry">
-        <div class="entry-header"><h2 class="entry-title">ドキュメント</h2></div>
-        <ul>
-          <li><a href="/MUGEN/document/Lifebar/">LifeBar Reference</a></li>
-          <li><a href="/MUGEN/document/State/">State Controller Reference</a></li>
-          <li><a href="/MUGEN/document/Trigger/">Trigger Reference</a></li>
-        </ul>
-      </article>
+      <h1>MUGEN リファレンス</h1>
+      <p>良いキャラのソースコードを読む → コピペ → 記述を理解 → 自分でアレンジ</p>
+      <div class="query-examples">
+        {['Pos X', '飛び道具', 'Range.X'].map(query =>
+          <button type="button" data-query={query} hidden>{query} を検索</button>)}
+      </div>
+      <h2>やりたいことから探す</h2>
+      <div class="task-list">
+        {tasks.map(([purpose, name, path]) => <a href={'/MUGEN/document/' + path + '.html'}>
+          <span>{purpose}</span><strong>{name}</strong>
+        </a>)}
+      </div>
+      <h2>分野別の一覧</h2>
+      <div class="task-list">
+        {groups.map(([name, path, count]) => <a href={'/MUGEN/document/' + path}>
+          <strong>{name}</strong><span>{count} 件</span>
+        </a>)}
+      </div>
     </section>
 
     <section id="contact">
@@ -49,14 +67,14 @@ const description = "MUGENのステートコントローラー・トリガー・
     <section id="feedback-form">
       <article class="entry hentry">
         <div class="entry-header"><h2 class="entry-title">ご意見・ご要望</h2></div>
-        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSd88pIqXSasRprkPGCCcHWAblUdVBd0C-HPS-Gii7OU02Rgqw/viewform?embedded=true" width="100%" height="800" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます...</iframe>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSd88pIqXSasRprkPGCCcHWAblUdVBd0C-HPS-Gii7OU02Rgqw/viewform">Google フォームを開く ↗</a>
       </article>
     </section>
 
     <section id="improvement-form">
       <article class="entry hentry">
         <div class="entry-header"><h2 class="entry-title">改善点</h2></div>
-        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSduC8DJrOCDl9ml3st4cUTmjcoE1lRxnjkHDvhSziJ5ispTuQ/viewform?embedded=true" width="100%" height="1200" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます...</iframe>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSduC8DJrOCDl9ml3st4cUTmjcoE1lRxnjkHDvhSziJ5ispTuQ/viewform">Google フォームを開く ↗</a>
       </article>
     </section>
   </div>

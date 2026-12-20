@@ -1,6 +1,7 @@
 ---
 // src/pages/MUGEN/document/Lifebar/index.astro
 
+import ListControls from '../../../../components/ListControls.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { lifebarHeading, lifebarTopics } from '../../../../lib/mugen/lifebar.mjs';
@@ -21,7 +22,7 @@ const topics = Object.entries(lifebarTopics).map(([id, label]) => ({
   url={Astro.url}
 >
   <div id="main-inner">
-    <article class="entry hentry mugen-document lifebar-document">
+    <article class="reference-list mugen-document lifebar-document">
       <header class="entry-header">
         <div class="entry-title">
           <h1>{pageSubtitle}</h1>
@@ -29,19 +30,26 @@ const topics = Object.entries(lifebarTopics).map(([id, label]) => ({
       </header>
 
       <div class="entry-content">
+        <ListControls />
         <p>{description}</p>
         <nav class="document-nav" aria-label="ライフバーの目次">
           {topics.map(topic => <a href={'#' + topic.id}>{topic.label}</a>)}
           <a href="#Tips">全般 Tips</a>
         </nav>
-        {topics.map(topic => <section id={topic.id}>
+        {topics.map(topic => <section id={topic.id} data-list-group>
           <h2>{topic.label}</h2>
           <ul class="lifebar-index">
-            {topic.pages.map(({ id, data }) => <li>
+            {topic.pages.map(({ id, data }) => <li data-list-entry>
               <a href={'/MUGEN/document/Lifebar/' + id + '.html'}>
                 <strong>{lifebarHeading(data)}</strong>
                 <span>{data.lifebar.summary}</span>
               </a>
+              <div class="list-more">
+                {data.lifebar.example ? <>
+                  <p class="format-note">設定例　{data.lifebar.example.description}</p>
+                  <div class="code" tabindex="0"><ul>{data.lifebar.example.code.map(line => <li>{line}</li>)}</ul></div>
+                </> : <a href={'./' + id + '.html#Guide'}>解説・手順を読む</a>}
+              </div>
             </li>)}
           </ul>
         </section>)}

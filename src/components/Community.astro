@@ -1,0 +1,32 @@
+---
+const url = encodeURIComponent(Astro.url.href);
+---
+<div class="community" data-pagefind-ignore>
+  <details>
+    <summary>ご意見・ご報告とプロフィール</summary>
+    <div id="survey">
+      この記事は役に立ちましたか？
+      <a href="https://docs.google.com/forms/d/1UmHOKn96QQogYHWl_WrxdYyUaeYV8gBwvec52bxjDPk/viewform">改善点を送る</a>
+    </div>
+    <div id="feedback">
+      <a href="https://docs.google.com/forms/d/1dafgc1TPGiLt4h9Mx_nlikml4QxKWL8a4PkMBCOMqi8/viewform">ご意見・ご要望を送る</a>
+      <a href="https://github.com/bluesura/bluesura.github.io/commits/master/">更新履歴</a>
+    </div>
+    <div id="recruit">
+      <p>管理者　すら <a href="https://x.com/bluesura">@bluesura</a></p>
+      <p>M.U.G.E.Nのリファレンスほそぼそと更新。本サイトは「なるべくわかりやすい」と「ない情報を集める」を目標にしています。詳しい動作を調べたい場合は<a href="https://w.atwiki.jp/mugencns/pages/1.html">MUGEN CNS WIKI CHAOS@予定</a>をオススメします。</p>
+      <p>不備があれば<a href="https://github.com/bluesura/bluesura.github.io/issues">GitHub</a>・<a href="https://twitter.com/bluesura">Twitter</a>・<a href="mailto:suteadddayov@gmail.com">suteadddayov@gmail.com</a>にご報告下さい。</p>
+    </div>
+    <nav aria-label="共有">
+      <a href={'https://twitter.com/share?url=' + url}>X で共有</a>
+      <a href={'https://www.facebook.com/share.php?u=' + url}>Facebook で共有</a>
+      <a href={'https://b.hatena.ne.jp/entry/' + url}>はてなブックマーク</a>
+    </nav>
+  </details>
+  {import.meta.env.PROD && <div class="advertisement">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" is:inline></script>
+    <ins class="adsbygoogle" style="display:block" data-ad-format="fluid"
+      data-ad-layout-key="-89+1m-dq+ei+hz" data-ad-client="ca-pub-9960110085246197" data-ad-slot="1427349786"></ins>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>}
+</div>

@@ -1,0 +1,72 @@
+---
+interface Props {
+  primary: string;
+  label: string;
+}
+const { primary, label } = Astro.props;
+---
+<nav class="chapters" aria-label="このページの目次" data-pagefind-ignore>
+  <details>
+    <summary>目次</summary>
+    <div class="document-nav"><slot /></div>
+  </details>
+  <span class="reading-position"></span>
+  <a class="primary-link" href={'#' + primary}>{label}</a>
+</nav>
+<script>
+  const nav = document.querySelector<HTMLElement>('.chapters')!;
+  const menu = nav.querySelector('details')!;
+  const summary = menu.querySelector('summary')!;
+  const position = nav.querySelector('.reading-position')!;
+  const links = Array.from(menu.querySelectorAll('a[href^="#"]'));
+  const targets = links.map(link => document.getElementById(link.hash.slice(1))!);
+  const headings = Array.from(document.querySelectorAll('.parameter-heading h3'));
+  const wide = matchMedia('(min-width: 1120px)');
+  function resize() {
+    menu.open = wide.matches;
+  }
+  resize();
+  wide.addEventListener('change', resize);
+  menu.addEventListener('click', event => {
+    if (!wide.matches && (event.target as Element).closest('a')) menu.open = false;
+  });
+  document.addEventListener('click', event => {
+    if (!wide.matches && !menu.contains(event.target as Node)) menu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (!wide.matches && menu.open && event.key === 'Escape') {
+      menu.open = false;
+      summary.focus();
+    }
+  });
+
+  const primary = nav.querySelector('.primary-link')?.textContent;
+  let last = -1;
+  // The longest controller has over a hundred headings. Read only the boxes
+  // needed to locate the current one, before changing the sticky bar.
+  function currentHeading(edge: number) {
+    let start = 0, end = headings.length;
+    while (start < end) {
+      const mid = Math.floor((start + end) / 2);
+      if (headings[mid].getBoundingClientRect().top <= edge) start = mid + 1;
+      else end = mid;
+    }
+    return headings[start - 1]?.querySelector('code')?.textContent;
+  }
+  function updatePosition() {
+    const edge = nav.getBoundingClientRect().bottom + 36;
+    const current = targets.findLastIndex(target => target && target.getBoundingClientRect().top <= edge);
+    const param = targets[current]?.id === 'Parameter' ? currentHeading(edge) : null;
+    if (current !== last) {
+      links[last]?.removeAttribute('aria-current');
+      links[current]?.setAttribute('aria-current', 'location');
+      last = current;
+    }
+    const label = links[current]?.textContent;
+    const text = param ?? (!wide.matches && label !== primary ? label : '');
+    if (position.textContent !== text) position.textContent = text;
+  }
+  updatePosition();
+  document.addEventListener('scroll', updatePosition, { passive: true });
+  window.addEventListener('resize', updatePosition);
+</script>

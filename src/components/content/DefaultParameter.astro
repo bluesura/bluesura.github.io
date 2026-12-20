@@ -1,22 +1,27 @@
 ---
 import { copyLines } from '../../lib/mugen/defaults.mjs';
+import { parameterAnchor } from '../../lib/mugen/catalog.mjs';
+import CodeBlock from './CodeBlock.astro';
 const { content } = Astro.props;
-const lines = copyLines(content, content.parameter ?? []);
+const params = content.parameter.filter(p => p.parameter);
+const lines = copyLines(content, params);
+// copyLines appends one line per public parameter after the State or StateDef header.
+const links = [...Array(lines.length - params.length), ...params.map((p, i) => {
+  const target = parameterAnchor(p, i);
+  return { target, id: 'line-' + target };
+})];
 ---
 <section id="DefaultParameter">
   <div class="section">
     {content.parameter_set === 'statedef' ? <>
       <h2>コピペ用 StateDef</h2>
       <p>1000 は例です。未使用のステート番号に変更し、下に <code>[State]</code> を追加してください。<code>Type = {content.state}</code> を指定し、ほかの項目は省略時の設定にしています。</p>
-    </> : <h2>コピペ用パラメーター一覧（省略時の挙動）</h2>}
-    <div class="code" contenteditable="true" aria-label="コピペ用パラメーター一覧"><ul>
-      {lines.map(line => <li>{line}</li>)}
-      {content.default_parameter && <>
-        {content.default_parameter.required_parameter?.map(line => <li class="required-parameter" set:html={line} />)}
-        {content.default_parameter.instead_parameter?.map(line => <li class="instead-parameter" set:html={line} />)}
-        {content.default_parameter.optional_parameter?.map(line => <li class="optional-parameter" set:html={line} />)}
-      </>}
-    </ul></div>
+    </> : <>
+      <h2>コピペ用パラメーター一覧</h2>
+      <p><code>Trigger1 = 1</code> は常に成立します。発動条件を見直し、必須の行は先頭の <code>;</code> を外して値を指定してください。</p>
+    </>}
+    <p class="supplement">省略時の挙動や条件はコメントに残しています。行を選ぶと項目の解説へ戻れます。</p>
+    <CodeBlock label="CNS ・ 記入用" lines={lines} links={links} editable />
   </div>
 </section>
 <hr>

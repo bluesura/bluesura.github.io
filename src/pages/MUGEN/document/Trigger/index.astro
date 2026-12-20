@@ -2,8 +2,9 @@
 // src/pages/MUGEN/document/Trigger/index.astro
 
 import { getCollection } from 'astro:content';
+import ListControls from '../../../../components/ListControls.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import { effectiveDescription, effectiveSyntax } from '../../../../lib/mugen/normalize.mjs';
+import { effectivePageCategory, effectiveDescription, effectiveSyntax } from '../../../../lib/mugen/normalize.mjs';
 
 // 1. Triggerの全データを取得
 const allTriggers = await getCollection('triggers');
@@ -21,7 +22,7 @@ const description = "MUGENのTrigger（トリガー）の一覧です。";
   url={Astro.url}
 >
   <div id="main-inner">
-    <article class="entry hentry mugen-document">
+    <article class="reference-list mugen-document">
       <header class="entry-header">
         <div class="entry-title">
           <h1>トリガー一覧</h1>
@@ -29,15 +30,18 @@ const description = "MUGENのTrigger（トリガー）の一覧です。";
       </header>
 
       <div class="entry-content">
+        <ListControls />
         {allTriggers.map(entry => {
           const content = entry.data;
           const syntax = effectiveSyntax(content);
           return (
-            <div class="section">
+            <div class="section" data-list-entry>
               <h2><a href={`/MUGEN/document/Trigger/${entry.id}.html`}>{content.trigger}</a></h2>
+              <span class="short-role">{effectivePageCategory(content)}</span>
               <div set:html={effectiveDescription(content)}></div>
+              {syntax && <p class="format-note">書式　引数や条件は使う場面に合わせて置き換えてください。</p>}
               {syntax && (
-                <div class="code" contenteditable="true">
+                <div class="code" tabindex="0">
                   <ul>
                     {syntax.map((line: string) => <li set:html={line} />)}
                   </ul>

@@ -36,6 +36,29 @@ export function lifebarHeading(doc) {
   return doc.lifebar?.kind === 'section' ? doc.group : doc.page.subtitle;
 }
 
+// Match the most specific public field first (e.g. Face.Spr before Spr).
+// Keep each player's line distinct even when it points to the same explanation.
+export function exampleLinks(lines, parameters) {
+  const names = parameters.map(p => p.parameter).sort((a, b) => b.length - a.length);
+  return lines.map(line => {
+    const key = line.match(/^\s*([\w.]+)\s*=/)?.[1];
+    if (!key) return;
+    const field = key.replace(/^Font\d+$/i, 'Font【FontNumber】').toLowerCase();
+    const target = names.find(name => field === name.toLowerCase() || field.endsWith('.' + name.toLowerCase()));
+    if (target) return { id: 'line-' + key, target, key };
+  });
+}
+
+export function guideOutline(html) {
+  const steps = [];
+  const body = guideBody(html).replace(/<h2>([^<]+)<\/h2>/gi, (_, label) => {
+    const id = 'guide-step-' + (steps.length + 1);
+    steps.push({ id, label });
+    return `<h2 id="${id}">${label}</h2>`;
+  });
+  return { body, steps };
+}
+
 export function guideBody(html) {
   // The page heading already holds the original title and anchor.
   return repairFragment(html.replace(/^<h1\b[^>]*>[^<]*<\/h1>/i, '')

@@ -1,62 +1,49 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { elementSource, guideBody, lifebarParameters } from '../lib/mugen/lifebar.mjs';
+import { elementSource, exampleLinks, guideOutline, lifebarParameters } from '../lib/mugen/lifebar.mjs';
 import { publicNotes, publicQandA, publicQuotes } from '../lib/mugen/normalize.mjs';
 import { repairFragment } from '../lib/mugen/links.mjs';
 import { environmentLabel } from '../lib/mugen/versions.mjs';
 import registry from '../data/engine-versions.json';
+import CodeBlock from './content/CodeBlock.astro';
+import Chapters from './Chapters.astro';
 import Parameter from './content/Parameter.astro';
 import Quote from './content/Quote.astro';
 import Version from './content/Version.astro';
 
 interface Props { content: CollectionEntry<'lifebars'>['data'] }
 const { content } = Astro.props;
+const family = ['LifeBar', 'Face', 'Name'].find(name => content.title.endsWith(name));
+const siblings = family ? ['', 'Simul', 'Turns'].filter(prefix => prefix + family !== content.title) : [];
 const example = content.lifebar?.example;
 const notes = publicNotes(content);
 const parameters = lifebarParameters(content);
+const lines = exampleLinks(example?.code ?? [], parameters);
+const guide = content.htm && guideOutline(content.htm);
 const legacy = content.sample_code?.code;
 const questions = publicQandA(content);
 const quotes = publicQuotes(content).filter(item => item.title.trim() !== '-' && (item.url || item.title));
 ---
-<nav class="document-nav" aria-label="このページの目次">
+<Chapters primary={example ? 'Example' : 'Guide'} label={example ? '設定例' : '解説'}>
   <a href="./index.html">ライフバー一覧</a>
   {example && <a href="#Example">設定例</a>}
   {notes.length > 0 && <a href="#Version">仕様・注意点</a>}
   {parameters.length > 0 && <a href="#Parameter">パラメーター</a>}
   {questions.length > 0 && <a href="#RoundState">RoundStateの流れ</a>}
   {content.htm && <a href="#Guide">解説</a>}
-  {legacy && <a href="#SampleCode">旧資料・書式一覧</a>}
+  {(content.description || legacy) && <a href="#SampleCode">旧資料・書式一覧</a>}
   {quotes.length > 0 && <a href="#Quote">引用記事</a>}
-</nav>
+</Chapters>
+{siblings.length > 0 && <div class="related">ほかの対戦形式
+  {siblings.map(prefix => <a href={'./' + prefix + family + '.html'}>{prefix || '通常'}</a>)}
+</div>}
 
 {example && <section id="Example">
-  <div class="example-heading">
-    <h2>fight.def の設定例</h2>
-    <button type="button" data-copy-example hidden>設定例をコピー</button>
-  </div>
+  <h2>fight.def の設定例</h2>
   <p>{example.description}</p>
-  <div class="code" id="FightDef"><ul>{example.code.map(line => <li>{line}</li>)}</ul></div>
-  <div role="status" class="copy-status"></div>
-  <!-- Install before the sidebar's third-party scripts can delay module execution. -->
-  <script is:inline>
-    (() => {
-      const button = document.querySelector('[data-copy-example]');
-      const status = document.querySelector('.copy-status');
-      const code = document.getElementById('FightDef');
-      const text = Array.from(code.querySelectorAll('li'), line => line.textContent).join('\n');
-      button.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          status.textContent = '設定例をコピーしました。';
-        } catch {
-          window.getSelection()?.selectAllChildren(code);
-          status.textContent = '設定例を選択しました。端末のコピー操作を使ってください。';
-        }
-      });
-      button.hidden = false;
-    })();
-  </script>
+  <CodeBlock id="FightDef" label="fight.def ・ 設定例" lines={example.code} links={lines} />
   <p class="supplement">
+    {lines.some(Boolean) && <>各設定行を選ぶと項目の解説へ移動します。<br /></>}
     {environmentLabel(example.environment, registry)} ・ <a href={'#source-' + example.source}>参照元</a><br />
     {content.lifebar?.kind === 'section'
       ? '設定の一部を抜粋した例です。既存のセクションを編集する場合は、見出しを重複させず該当する行を置き換えます。'
@@ -72,7 +59,7 @@ const quotes = publicQuotes(content).filter(item => item.title.trim() !== '-' &&
       <code>P1.BG0.Anim</code> です。同じ部品の Anim・Spr・Font はいずれか1つを選びます。使える項目は部品ごとに異なります。</p>
     <p>省略時の値は <a href={elementSource}>M.U.G.E.N 1.0 同梱の fight.def の解説</a>に基づきます。</p>
   </aside>}
-  <Parameter collection="lifebars" parameter={parameters} />
+  <Parameter collection="lifebars" parameter={parameters} exampleLines={lines.filter(Boolean)} />
 </>}
 
 {questions.length > 0 && <section id="QandA">
@@ -84,7 +71,12 @@ const quotes = publicQuotes(content).filter(item => item.title.trim() !== '-' &&
   </>)}
 </section>}
 
-{content.htm && <section class="lifebar-body" id="Guide" set:html={guideBody(content.htm)} />}
+{guide && <section id="Guide">
+  {guide.steps.length > 0 && <nav class="document-nav" aria-label="解説の手順" data-pagefind-ignore>
+    {guide.steps.map(step => <a href={'#' + step.id}>{step.label}</a>)}
+  </nav>}
+  <div class="lifebar-body" set:html={guide.body} />
+</section>}
 
 {(content.description || legacy) && <section id="SampleCode">
   <h2>旧資料・書式一覧</h2>

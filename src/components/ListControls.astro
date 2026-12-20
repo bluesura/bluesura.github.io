@@ -1,0 +1,46 @@
+<div class="list-controls" hidden>
+  <input type="search" aria-label="この一覧で絞り込む" placeholder="この一覧で絞り込む" autocomplete="off" />
+  <span role="status"></span>
+  <div role="group" aria-label="一覧の表示">
+    <button type="button" data-mode="compact">簡易</button>
+    <button type="button" data-mode="full">全文</button>
+  </div>
+</div>
+<script>
+  import { fold } from '../lib/mugen/search.mjs';
+  const controls = document.querySelector<HTMLElement>('.list-controls')!;
+  const article = controls.closest('article')!;
+  const input = controls.querySelector('input')!;
+  const count = controls.querySelector('span')!;
+  const rows = Array.from(article.querySelectorAll<HTMLElement>('[data-list-entry]'), row => ({
+    row, key: fold(row.textContent ?? ''),
+  }));
+  const saved = history.state?.listing;
+  let mode = saved?.mode ?? 'compact';
+  input.value = saved?.query ?? '';
+  controls.hidden = false;
+  function apply() {
+    article.classList.toggle('compact', mode === 'compact');
+    const query = fold(input.value);
+    let total = 0;
+    for (const { row, key } of rows) {
+      row.hidden = !key.includes(query);
+      if (!row.hidden) total++;
+    }
+    for (const group of article.querySelectorAll<HTMLElement>('[data-list-group]')) {
+      group.hidden = !group.querySelector('[data-list-entry]:not([hidden])');
+      const link = article.querySelector<HTMLAnchorElement>('a[href="#' + group.id + '"]');
+      if (link) link.hidden = group.hidden;
+    }
+    count.textContent = total + ' / ' + rows.length + ' 件';
+    controls.querySelectorAll('button').forEach(button =>
+      button.setAttribute('aria-pressed', String(mode === button.dataset.mode)));
+    history.replaceState({ ...history.state, listing: { mode, query: input.value } }, '');
+  }
+  input.addEventListener('input', apply);
+  controls.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    apply();
+  }));
+  apply();
+</script>

@@ -4,15 +4,19 @@ import { repairFragment } from '../../lib/mugen/links.mjs';
 import registry from '../../data/engine-versions.json';
 import { environmentLabel } from '../../lib/mugen/versions.mjs';
 import { describeDefault, hasRequirementVariants } from '../../lib/mugen/defaults.mjs';
-export interface Props { parameter?: any[]; collection: string; }
-const { parameter = [], collection } = Astro.props;
+import { parameterAnchor } from '../../lib/mugen/catalog.mjs';
+export interface Props {
+  parameter?: any[];
+  collection: string;
+  exampleLines?: { id: string; target: string; key: string }[];
+}
+const { parameter = [], collection, exampleLines = [] } = Astro.props;
 const parameters = parameter.filter(param => param.parameter);
 const policies = { expression: '式を指定可能', constant_only: '定数のみ', string_literal: '文字列・属性のリテラル', special_syntax: '専用構文' };
 const types = { boolean: '0か1', int: '整数', float: '浮動小数点数', string: '文字列' };
-const formatType = type => types[type.toLowerCase()] ?? type;
-// Keep separate anchors even for legacy alternative forms with the same spelling.
-const anchor = (param, index) => collection === 'lifebars' ? param.parameter
-  : 'parameter-' + param.parameter.replace(/[^a-zA-Z0-9_.-]+/g, '-') + '-' + (param.anchor_index ?? index);
+const formatType = type => types[type.toLowerCase()] ? types[type.toLowerCase()] + ' (' + type + ')' : type;
+const anchor = (param, index) => parameterAnchor(param, index, collection === 'lifebars');
+const controller = collection === 'state-controllers';
 ---
 <section id="Parameter">
   <div class="section">
@@ -32,12 +36,19 @@ const anchor = (param, index) => collection === 'lifebars' ? param.parameter
               {param.parameter_type === 'required' && <span class="parameter-requirement">省略不可</span>}
               {param.parameter_type === 'instead' && <span class="parameter-requirement">代替書式</span>}
             </>}
+            {controller && <a class="to-code" href={'#line-' + anchor(param, index)}>記述行へ</a>}
+            {exampleLines.some(line => line.target === param.parameter) && <div class="to-code">設定例
+              {exampleLines.filter(line => line.target === param.parameter).map(line =>
+                <a href={'#' + line.id}>{line.key}</a>)}
+            </div>}
           </div>
           <table class="parameter-meta" aria-labelledby={anchor(param, index)}>
             <tbody>
               {param.type?.length > 0 && <tr><th scope="row">型</th><td>{param.type.map(formatType).join(', ')}</td></tr>}
               {policies[param.expression_policy] && <tr><th scope="row">指定</th><td>{policies[param.expression_policy]}</td></tr>}
               {describeDefault(param) && <tr><th scope="row">省略時</th><td class="default-value">{describeDefault(param)}</td></tr>}
+              {controller && <tr><th scope="row"><a href={'#order-' + anchor(param, index)}>読み込み順</a></th>
+                <td>{(param.load_priority ?? ['?']).join(', ')}</td></tr>}
               {param.min_value?.filter(Boolean).length > 0 && <tr><th scope="row">最小値</th><td>{param.min_value.filter(Boolean).join(', ')}</td></tr>}
               {param.max_value?.filter(Boolean).length > 0 && <tr><th scope="row">最大値</th><td>{param.max_value.filter(Boolean).join(', ')}</td></tr>}
               {param.default?.filter(item => item.environment).map(item => <tr><th scope="row">対象</th><td>{environmentLabel(item.environment, registry)}</td></tr>)}

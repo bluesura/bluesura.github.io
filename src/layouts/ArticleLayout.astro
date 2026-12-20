@@ -1,10 +1,10 @@
 ---
-// src/layouts/ArticleLayout.astro (ヘッダー部分を完全に移植)
-
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 
 // ページを構成する各コンテンツパーツのコンポーネントをインポート
+import CodeBlock from '../components/content/CodeBlock.astro';
+import Chapters from '../components/Chapters.astro';
 import Description from '../components/content/Description.astro';
 import Parameter from '../components/content/Parameter.astro';
 import Version from '../components/content/Version.astro';
@@ -15,7 +15,9 @@ import LoadParameter from '../components/content/LoadParameter.astro';
 import Quote from '../components/content/Quote.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import Specification from '../components/content/Specification.astro';
-import { normalizeDocument, isPublicNote, publicTemplate } from '../lib/mugen/normalize.mjs';
+import { normalizeDocument, isPublicNote, publicTemplate, displaySamples } from '../lib/mugen/normalize.mjs';
+import { hasRequirementVariants } from '../lib/mugen/defaults.mjs';
+import { parameterAnchor } from '../lib/mugen/catalog.mjs';
 import { versionLabel } from '../lib/mugen/versions.mjs';
 import registry from '../data/engine-versions.json';
 import ignoreHitPause from '../data/common/IgnoreHitPause.json';
@@ -33,14 +35,21 @@ const hasControllerSections = content.category === 'state' || isStateDef;
 const template = publicTemplate(content);
 const introduced = content.page.introduced_in === null ? '' : content.page.introduced_in ? versionLabel(content.page.introduced_in, registry) : content.page.version;
 
-// --- ページ固有のロジック ---
-/*
-// 共通パラメータを追加する処理（StateControllerの場合のみ）
-let finalParameters = content.parameter ? [...content.parameter] : [];
-if (entry.collection === 'state-controllers' && entry.id.length > 1) {
-  // ここに共通パラメータを追加するロジックを実装
-}*/
-
+const samples = displaySamples(content);
+const nullary = content.syntax_kind === 'nullary' && parameter.length === 0;
+const shortExample = nullary && samples.length === 1 && samples[0].code.length === 1;
+const returnLabel = { int: '整数 int', float: '浮動小数点数 float', unknown: '未確認 unknown' };
+const required = hasControllerSections ? parameter.flatMap((p, i) =>
+  p.parameter_type === 'required' && !hasRequirementVariants(p)
+    ? [{ name: p.parameter, anchor: parameterAnchor(p, i) }] : []) : [];
+const family = isStateDef ? 'StateDef' : hasControllerSections ? 'State Controller' : 'Trigger';
+const related = {
+  IfElse: ['Cond', '../Trigger/Cond.html', '選んだ側の式だけを評価する'],
+  Cond: ['IfElse', '../Trigger/IfElse.html', '両方の式を評価する'],
+  HitDef: ['GetHitVar', '../Trigger/GetHitVar.html', '被弾側で攻撃の情報を調べる'],
+  GetHitVar: ['HitDef', '../State/HitDef.html', '攻撃側でヒット時の挙動を設定する'],
+}[entry.id];
+const primary = hasControllerSections ? 'DefaultParameter' : template.length ? 'SampleCode' : 'syntax';
 const updatedDate = content.page.update ? content.page.update.replace(/\./g, '-') : '';
 const firstImage = content.images?.[0];
 
@@ -49,119 +58,78 @@ const contentBasePath = entry.collection === 'state-controllers' ? 'State' : 'Tr
 ---
 
 <BaseLayout
-  pageTitle={isStateDef ? 'MUGEN StateDef' : content.page.title}
-  pageSubtitle={content.state || content.trigger}
-  pageCategory={pageCategory}
+  pageTitle={family}
+  pageSubtitle={isStateDef ? 'Type = ' + content.state : content.state || content.trigger}
   description={content.description?.replace(/<[^>]*>?/gm, '') || content.summary?.replace(/<[^>]*>?/gm, '')}
   url={Astro.url}
 >
   <div id="main-inner">
-    <article class="entry hentry mugen-document js-entry-article date-first autopagerize_page_element chars-200 words-100 mode-hatena entry-odd">
-      
-<header class="entry-header" >
-  <div style={{
-    height: 'auto',
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: 'transparent',
-  }}>
-    {firstImage && (
-      <>
-        {/* schema.org用のメタデータ（非表示のまま維持） */}
-        <span itemprop="image" itemscope itemtype="https://schema.org/ImageObject" style={{ display: 'none' }}>
-          <meta itemprop="url" content={`https://bluesura.github.io/images/${contentBasePath}/${firstImage.src}`} />
-          <meta itemprop="width" content={firstImage.width} />
-          <meta itemprop="height" content={firstImage.height} />
-        </span>
-        
-        {/* ▼ imgタグを表示化 ▼ */}
-        <img 
-          src={`/images/${contentBasePath}/${firstImage.src}`} 
-          alt={firstImage.alt || content.state || content.trigger} 
-          style={{
-            display: 'block',
-            width: '100%',
-            height: 'auto',
-            objectFit: 'contain'
-          }}
-        />
-      </>
-    )}
-    
-    {/* タイトル部分はそのまま、画像の下に配置されます */}
-    <div class="entry-title" itemprop="name">
-      <div>
-        <h1 id={content.state || content.trigger}>
-          {isStateDef ? `StateDef · Type = ${content.state}` : entry.collection === 'state-controllers'
-            ? `Type = ${content.state}` 
-            : content.trigger
-          }
-        </h1>
-        {content.page.category && (
-          <div class="category">
-            {content.page.category.join(' > ')}
-            {(introduced || content.page.target) && ' | '}
-            {introduced && `実装されたバージョン: ${introduced}`}
-            {introduced && content.page.target && ' | '}
-            {content.page.target && `対象: ${content.page.target}`}
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-</header>
-
-      <!-- メインコンテンツ部分 -->
+    <article class:list={['mugen-document', { nullary, 'short-example': shortExample }]} data-pagefind-body>
+      <Breadcrumb level={content.page.level} pageTitle={content.page.title} topic={content.page.category?.[0]} />
+      <header class="entry-header">
+        <div class="title-line">
+          <h1 id={content.state || content.trigger} itemprop="name">
+            {isStateDef ? `StateDef · Type = ${content.state}` : hasControllerSections ? `Type = ${content.state}` : content.trigger}
+          </h1>
+          {content.return_type?.length > 0 && <span class="type-label">戻り値　{content.return_type.map(type => returnLabel[type] ?? type).join(' / ')}</span>}
+        </div>
+        <p class="purpose">{pageCategory}</p>
+        {(introduced || content.page.target || required.length > 0) && <div class="category">
+          {introduced && `実装されたバージョン　${introduced}`}
+          {introduced && content.page.target && ' ・ '}
+          {content.page.target && `対象　${content.page.target}`}
+          {required.length > 0 && <span class="required-links">必須
+            {required.map(item => <a href={'#' + item.anchor}><code>{item.name}</code></a>)}
+          </span>}
+        </div>}
+      </header>
       <div class="entry-content">
-        <nav class="document-nav" aria-label="このページの内容">
+        <Chapters primary={primary} label={hasControllerSections ? 'コピペ用' : template.length ? '条件例' : '構文'}>
+          {!hasControllerSections && content.syntax && <a href="#syntax">構文</a>}
           {template.length > 0 && <a href="#SampleCode">ひな形</a>}
           <a href="#Parameter">{entry.collection === 'triggers' ? '引数' : 'パラメーター'}</a>
+          {shortExample && <a href="#CodeSample">使用例</a>}
           {content.resolvedNotes.some(isPublicNote) && <a href="#Version">仕様・注意点</a>}
           {hasControllerSections && <a href="#DefaultParameter">コピペ用</a>}
           {content.qanda?.length > 0 && <a href="#QandA">Q＆A</a>}
-          {content.code_sample?.length > 0 && <a href="#CodeSample">使用例</a>}
+          {!shortExample && samples.length > 0 && <a href="#CodeSample">使用例</a>}
           {hasControllerSections && <a href="#LoadParameter">読み込み順</a>}
           {content.quote?.length > 0 && <a href="#Quote">引用記事</a>}
-        </nav>
-        
-        {/* コンテンツタイプに応じて表示を切り替え */}
-        {entry.collection === 'state-controllers' && <Description content={content} />}
-        {entry.collection === 'triggers' && <Description content={content} />}
-        {/*{entry.collection === 'triggers' && content.summary && (
-          <section id="summary"><div class="summary section">
-            <h2>概要</h2>
-            <Fragment set:html={content.summary} />
-          </div></section>
-          <hr>
-        )}*/}
+        </Chapters>
+        {firstImage && <a class="article-image" href={'/images/' + contentBasePath + '/' + firstImage.src}
+          target="_blank" rel="noopener" title="原寸で開く">
+          <img src={'/images/' + contentBasePath + '/' + firstImage.src}
+            alt={firstImage.alt || content.state || content.trigger} width={firstImage.width} height={firstImage.height} />
+          <span>図を拡大 ↗</span>
+        </a>}
+        <Description content={content} />
+        {related && <p class="related">あわせて読む　<a href={related[1]}><b>{related[0]}</b>　{related[2]}</a></p>}
         {entry.collection === 'triggers' && content.syntax && (
            <section id="syntax"><div class="syntax section">
             <h2>構文</h2>
-            <div class="code"><code><ul>
-              {content.syntax.map(code => <li>{code}</li>)}
-            </ul></code></div>
+            <CodeBlock label={nullary || (content.syntax.length === 1 && /^[A-Za-z ]+$/.test(content.syntax[0])) ? '書式' : '書式 ・ 引数や条件を置き換えて使用'} lines={content.syntax} />
           </div></section>
           <hr>
         )}
 
         {/* 各コンテンツパーツのコンポーネントを呼び出す */}
-        <Specification value={content} />
+        <Specification value={content} showReturn={false} showKind={!nullary} />
         {template.length > 0 && <section id="SampleCode">
           <h2>記述のひな形</h2>
           {content.sample_code.description && <p>{content.sample_code.description}</p>}
-          <div class="code"><ul>{template.map(line => <li>{line}</li>)}</ul></div>
+          <CodeBlock label="条件例" lines={template} individual={content.trigger === 'AnimElem'} />
         </section>}
         <Parameter parameter={parameter} collection={entry.collection}/>
+        {shortExample && <CodeSample code_sample={samples} />}
         <Version notes={content.resolvedNotes} />
         {hasControllerSections && <DefaultParameter content={content} />}
         <QandA qanda={content.qanda} />
-        <CodeSample code_sample={content.code_sample} />
+        {!shortExample && <CodeSample code_sample={samples} />}
+        {!samples.length && content.code_sample?.length > 0 && <span id="CodeSample"></span>}
         {hasControllerSections && <LoadParameter parameter={content.parameter} />}
         <Quote quote={content.quote} />
         
-        <!-- 日付・貢献者情報 -->
-        <div>
+        <div class="supplement" data-pagefind-ignore>
           <div><strong>公開日:</strong><time class="published" itemprop="datePublished" datetime="2008-06-05">2008.06.05</time></div>
           {content.page.update && <div><strong>最終更新日:</strong><time class="updated" itemprop="dateModified" datetime={updatedDate}>{content.page.update}</time></div>}
           {content.page.contributor && Array.isArray(content.page.contributor) && content.page.contributor.length > 0 && (
@@ -171,12 +139,6 @@ const contentBasePath = entry.collection === 'state-controllers' ? 'State' : 'Tr
             </div>
           )}
         </div>
-
-        <Breadcrumb 
-          level={content.page.level} 
-          pageTitle={content.page.title} 
-        />
-
       </div>
     </article>
   </div>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readJSON } from '../../scripts/mugen/files.mjs';
+import { readJSON, afterImageGifBaseline } from '../../scripts/mugen/files.mjs';
 import { loadPlan, addFields } from '../../scripts/mugen/batch.mjs';
 import { normalizeDocument, publicNotes } from '../../src/lib/mugen/normalize.mjs';
 import { copyLines } from '../../src/lib/mugen/defaults.mjs';
@@ -13,9 +13,10 @@ const common = ['IgnoreHitPause', 'Persistent'].map(name => readJSON(`src/data/c
 const view = normalizeDocument(current, common);
 const parameter = key => view.parameter.find(p => p.parameter === key);
 
-test('AfterImage preserves every original parameter, question, sample, image and unknown loading component', () => {
-  assert.deepEqual(current, addFields(original, loadPlan('afterimage-effects-01').documents[0].additions));
-  for (const [i, old] of original.parameter.entries()) for (const key of Object.keys(old)) assert.deepEqual(current.parameter[i][key], old[key]);
+test('AfterImage replaces six videos with GIFs and preserves every other original parameter, question, sample, image and unknown loading component', () => {
+  const expected = afterImageGifBaseline(original);
+  assert.deepEqual(current, addFields(expected, loadPlan('afterimage-effects-01').documents[0].additions));
+  for (const [i, old] of expected.parameter.entries()) for (const key of Object.keys(old)) assert.deepEqual(current.parameter[i][key], old[key]);
   assert.deepEqual(current.version, original.version);
   assert.deepEqual(current.images, original.images);
   assert.deepEqual(current.parameter[6].load_priority, ['?', '7', '8']);

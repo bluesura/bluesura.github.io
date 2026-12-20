@@ -24,6 +24,32 @@ export const fixtures = {
   lifebars: ['BeginAction', 'LifeBar', 'Round'],
 };
 
+// The supplied AfterImage GIFs replace these six videos in the published page.
+export const afterImageGifFiles = {
+  nxzpDh2aFoM: 'AfterImage_Length_20_nxzpDh2aFoM.gif',
+  '0W8OcohJOSE': 'AfterImage_Length_60_0W8OcohJOSE.gif',
+  v4UHsgrEN5I: 'AfterImage_TimeGap_1_v4UHsgrEN5I.gif',
+  R1ObQavC_fg: 'AfterImage_TimeGap_4_R1ObQavC_fg.gif',
+  lJQW_RXYd7M: 'AfterImage_FrameGap_1_lJQW_RXYd7M.gif',
+  wP588EIanOY: 'AfterImage_FrameGap_4_wP588EIanOY.gif',
+};
+
+export function afterImageGifBaseline(document) {
+  const expected = structuredClone(document);
+  for (const parameter of expected.parameter) {
+    const media = parameter.media;
+    if (!media?.youtube?.length) continue;
+    media.image = [
+      ...media.youtube.map(video => ({
+        title: video.title, file: afterImageGifFiles[video.file], width: '606', height: '456',
+      })),
+      ...(media.image ?? []),
+    ];
+    delete media.youtube;
+  }
+  return expected;
+}
+
 // Later batches have separate snapshots; never replace the initial 24-page baseline.
 export function baselineCases() {
   const initial = Object.entries(fixtures).flatMap(([collection, names]) => names.map(name => ({ collection, name, base: 'tests/mugen/baseline' })));

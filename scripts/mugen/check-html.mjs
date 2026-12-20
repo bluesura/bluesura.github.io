@@ -2,7 +2,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parse, parseFragment } from 'parse5';
 import { readArticle, findAll, attr, compactText, textContent } from './html.mjs';
-import { baselineCases, collections, documents, readJSON, pathFromRoot } from './files.mjs';
+import { baselineCases, collections, documents, readJSON, pathFromRoot, afterImageGifFiles } from './files.mjs';
 import { normalizeDocument, effectiveNotes, isPublicNote, effectiveDescription, publicTemplate, questionExtras, displaySamples, hasCode } from '../../src/lib/mugen/normalize.mjs';
 import { catalogEntry } from '../../src/lib/mugen/catalog.mjs';
 import { copyLines, describeDefault, hasRequirementVariants } from '../../src/lib/mugen/defaults.mjs';
@@ -238,7 +238,14 @@ for (const { collection, name, base } of cases) {
       || (link.href === '#Version' && hasOnlyInternalNotes),
     `${name}: lost link ${link.href}`,
   );
-  for (const src of before.media.filter(Boolean)) assert.ok(rendered.media.includes(mediaUrl(src)) || hiddenMedia.includes(src), `${name}: lost media ${src}`);
+  for (const src of before.media.filter(Boolean)) {
+    const gif = collection === 'state-controllers' && name === 'AfterImage'
+      && afterImageGifFiles[src.replace(/^https:\/\/www\.youtube\.com\/embed\//, '')];
+    if (gif) {
+      assert.ok(rendered.media.includes(`/images/State/${gif}`), `${name}: missing replacement GIF ${gif}`);
+      assert.ok(!rendered.media.includes(src), `${name}: still embedding ${src}`);
+    } else assert.ok(rendered.media.includes(mediaUrl(src)) || hiddenMedia.includes(src), `${name}: lost media ${src}`);
+  }
   const text = compactText(parseFragment(current.description));
   assert.ok(rendered.text.includes(text), `${name}: lost effective description`);
   for (const [index, entry] of (legacy.version ?? []).entries()) {

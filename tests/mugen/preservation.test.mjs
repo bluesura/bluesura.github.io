@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { readJSON, baselineCases, pathFromRoot } from '../../scripts/mugen/files.mjs';
+import { readJSON, baselineCases, pathFromRoot, afterImageGifBaseline } from '../../scripts/mugen/files.mjs';
 
 function retained(before, after, path = '') {
   if (before && typeof before === 'object') {
@@ -12,10 +12,11 @@ function retained(before, after, path = '') {
   } else assert.deepEqual(after, before, `Changed legacy value ${path}`);
 }
 test('every original field in representative documents, later batches and common parameters is retained', () => {
-  for (const { collection, name, base } of baselineCases()) retained(
-    readJSON(`${base}/json/${collection}/${name}.json`),
-    readJSON(`src/content/${collection}/${name}.json`), `${collection}/${name}`,
-  );
+  for (const { collection, name, base } of baselineCases()) {
+    const original = readJSON(`${base}/json/${collection}/${name}.json`);
+    const expected = collection === 'state-controllers' && name === 'AfterImage' ? afterImageGifBaseline(original) : original;
+    retained(expected, readJSON(`src/content/${collection}/${name}.json`), `${collection}/${name}`);
+  }
   for (const name of ['IgnoreHitPause', 'Persistent']) retained(readJSON(`tests/mugen/baseline/json/common/${name}.json`), readJSON(`src/data/common/${name}.json`), name);
 });
 

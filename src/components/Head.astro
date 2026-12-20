@@ -9,6 +9,7 @@ export interface Props {
   pageSubtitle?: string;
   pageCategory?: string;
   description?: string;
+  noindex?: boolean;
   url: URL | string; // Astro.url or a string
   ogImage?: string;
   ogImageAlt?: string; // OGP画像のaltテキスト
@@ -76,7 +77,7 @@ if (alternateName) {
 <title>{documentTitle}</title>
 
 <meta name="description" content={finalDescription}>
-<link rel="canonical" href={url.toString()}>
+{Astro.props.noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url.toString()} />}
 
 <!-- 多言語対応 (hreflang) -->
 {locales && locales.map(locale => (
@@ -104,7 +105,7 @@ if (alternateName) {
 <!-- OGP -->
 <meta property="og:title" content={ogTitle}>
 <meta property="og:description" content={finalDescription}>
-<meta property="og:url" content={url.toString()}>
+{!Astro.props.noindex && <meta property="og:url" content={url.toString()} />}
 <meta property="og:site_name" content={siteName}>
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">

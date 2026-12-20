@@ -1,0 +1,32 @@
+/* Keep the standalone tools usable without the reference site's JS or layout. */
+.tool-links {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem 1.2rem;
+  width: 100%;
+  font: 600 14px/1.6 "Yu Gothic UI", Meiryo, sans-serif;
+  text-align: left;
+}
+.tool-links a { display: inline-block; padding-block: .45rem; text-decoration: none; color: #075fa8; }
+.tool-links a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.tool-links a:focus-visible { outline: 3px solid #d48600; outline-offset: 2px; }
+.tool-links a:first-child { color: #24394c; }
+.tool-links.dark a { color: #92d0ff; }
+.tool-links.dark a:first-child { color: #e6edf3; }
+.tool-links.canvas { display: none; }
+/* PureCanvas owns the entire viewport on an open board. Reserve space only on its board picker. */
+body:has(.tool-links.canvas + #root > div > header h1) {
+  display: flex;
+  flex-direction: column;
+}
+.tool-links.canvas:has(+ #root > div > header h1) {
+  display: flex;
+  flex: none;
+  margin: 0 auto;
+  max-width: 64rem;
+  padding: env(safe-area-inset-top) 1.25rem 0;
+}
+.tool-links.canvas + #root:has(> div > header h1) { flex: 1; min-height: 0; }
+.tool-links.canvas + #root > div:has(> header h1) { height: 100%; }

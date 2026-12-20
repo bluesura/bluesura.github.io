@@ -6,6 +6,8 @@ import Sidebar from '../components/Sidebar.astro';
 import { SITE_TITLE } from '../consts.ts';
 import '../styles/reference.css';
 import '../styles/mugen-document.css';
+import '../styles/site.css';
+import { publishedPath } from '../lib/site.mjs';
 import Community from '../components/Community.astro';
 
 export interface Props {
@@ -13,17 +15,20 @@ export interface Props {
   pageSubtitle?: string;
   pageCategory?: string;
   description?: string;
+  article?: boolean;
+  noindex?: boolean;
   url: URL | string;
 }
 const props = Astro.props;
+const pageUrl = new URL(publishedPath(new URL(props.url, Astro.site).pathname), Astro.site).href;
 // 本番環境の時だけ true になる変数
-const isProd = import.meta.env.PROD;
+const isProd = import.meta.env.PROD && !props.noindex;
 
 ---
 <!DOCTYPE html>
 <html lang="ja" itemscope itemtype="http://schema.org/Article">
 <head>
-  <Head siteName={SITE_TITLE} {...props} />
+  <Head siteName={SITE_TITLE} {...props} url={pageUrl} />
 
 {isProd && (
   <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -33,7 +38,7 @@ const isProd = import.meta.env.PROD;
   })(window,document,'script','dataLayer','GTM-MMQSZM');</script>
 )}
 </head>
-<body>
+<body id="top">
 {isProd && (
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MMQSZM"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -45,7 +50,13 @@ const isProd = import.meta.env.PROD;
     <Sidebar />
     <main id="main">
       <slot />
-      <Community />
+      {props.article && <Community page={pageUrl} title={props.pageSubtitle + ' / ' + props.pageTitle} />}
+      {isProd && <aside class="advertisement" aria-label="広告" data-pagefind-ignore>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" is:inline></script>
+        <ins class="adsbygoogle" style="display:block" data-ad-format="fluid"
+          data-ad-layout-key="-89+1m-dq+ei+hz" data-ad-client="ca-pub-9960110085246197" data-ad-slot="1427349786"></ins>
+        <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </aside>}
     </main>
   </div>
   <Footer />

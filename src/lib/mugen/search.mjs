@@ -1,6 +1,20 @@
 // Normalize only the search key. Never rewrite the spelling used for display, links or copying.
 export const fold = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 
+// GitHub Pages serves the same 404.html at any missing path. Only offer
+// links from the local catalog, without forwarding an arbitrary request URL.
+export function suggestArticles(entries, pathname) {
+  let path;
+  try { path = decodeURIComponent(pathname); } catch { return []; }
+  const match = path.match(/^\/MUGEN\/document\/(State|Trigger|Lifebar)\/([^/]{1,80})\/?$/i);
+  if (!match) return [];
+  const name = match[2].replace(/\.html?$/i, '');
+  if (!fold(name) || fold(name) === 'index') return [];
+  const group = '/mugen/document/' + match[1].toLowerCase() + '/';
+  const sameGroup = entries.filter(item => item.url.toLowerCase().startsWith(group));
+  return searchCatalog(sameGroup, name).articles.filter(item => item.rank <= 3).slice(0, 3);
+}
+
 export function searchCatalog(entries, query, filter = '') {
   const key = fold(query);
   const articles = [], parameters = [];

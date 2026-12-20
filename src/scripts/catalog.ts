@@ -1,5 +1,5 @@
 import { groups } from '../lib/mugen/catalog.mjs';
-import { searchCatalog } from '../lib/mugen/search.mjs';
+import { searchCatalog, suggestArticles } from '../lib/mugen/search.mjs';
 
 type Entry = {
   kind: keyof typeof groups;
@@ -142,6 +142,21 @@ function render(restore = false) {
 
 function init(catalog: Entry[]) {
   entries = catalog;
+  const suggestions = document.getElementById('suggestions');
+  if (suggestions) {
+    const possible = suggestArticles(entries, location.pathname);
+    for (const item of possible) {
+      const link = document.createElement('a');
+      link.href = item.url;
+      const name = document.createElement('strong');
+      const purpose = document.createElement('span');
+      name.textContent = item.name;
+      purpose.textContent = item.purpose;
+      link.append(name, purpose);
+      suggestions.querySelector('.destination-list')!.append(link);
+    }
+    suggestions.hidden = !possible.length;
+  }
   input.value = saved?.query ?? '';
   search.hidden = openButton.hidden = filters.hidden = false;
   document.documentElement.classList.add('search-ready');

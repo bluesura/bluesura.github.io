@@ -14,7 +14,7 @@ const { page, lifebar } = content;
 const heading = lifebarHeading(content);
 const topic = lifebar ? lifebarTopics[lifebar.topic] : page.category[1];
 ---
-<BaseLayout pageTitle="Lifebar" pageSubtitle={heading}
+<BaseLayout article pageTitle="Lifebar" pageSubtitle={heading}
   description={lifebar?.summary ?? content.description.replace(/<[^>]*>/g, '')} url={Astro.url}>
   <div id="main-inner">
     <article class="mugen-document lifebar-document" data-pagefind-body>

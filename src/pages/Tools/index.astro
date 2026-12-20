@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { tools } from '../../lib/site.mjs';
+const [lint, ...other] = tools;
+---
+<BaseLayout pageTitle="制作ツール" description="CNS Lint で MUGEN の記述を調べる方法と、すらが作った画像・資料整理ツールの一覧です。" url={Astro.url}>
+  <div class="site-page" id="main-inner">
+    <nav class="breadcrumb" aria-label="パンくず"><a href="/">Home</a><span>制作ツール</span></nav>
+    <h1>すらの制作ツール</h1>
+    <p>作業中の記事と見比べられるよう、ツールは別タブで開きます。</p>
+    <section class="lint-feature">
+      <h2>{lint.name}</h2>
+      <p>キャラが思ったとおりに動かないときに、CNS などのファイルを読み込んで、記述のどの行に問題があるかを調べられます。</p>
+      <a class="primary-link" href={lint.href} target="_blank" rel="noopener">CNS Lint を開く ↗</a>
+    </section>
+    <h2>ファイルをチェックする手順</h2>
+    <ol class="instructions">
+      <li>調べたいファイルをドロップするか、ファイル選択から開きます。</li>
+      <li>文字コードと対象のエンジンを確認し、「解析を実行」を押します。</li>
+      <li>結果のファイル名と行番号を見て、<a href="/MUGEN/document/State/">ステートコントローラー</a>や<a href="/MUGEN/document/Trigger/">トリガー</a>の書式と見比べてください。</li>
+    </ol>
+    <p class="site-note">実行時の動きやバージョンごとの違いは、使っている本体でも確認してください。</p>
+    <h2>画像づくりと資料整理</h2>
+    <div class="destination-list">
+      {other.map(tool => <a href={tool.href} target="_blank" rel="noopener">
+        <strong>{tool.name} ↗</strong><span>{tool.use}</span>
+      </a>)}
+    </div>
+    <details class="legacy-links" id="links">
+      <summary>以前のサイトで紹介していた外部ツール・素材</summary>
+      <p class="site-note">当時のリンクを残しています。配布が終了したものや、移転したサイトがあります。</p>
+      <dl>
+        <dt>キャラクター</dt>
+        <dd><a href="http://mug2.anikipedia.com/">和訳カンフーマン</a><a href="http://mugenbinran.web.fc2.com/test_chara.html">テスト用キャラ一覧</a></dd>
+        <dt>テキストエディタ</dt>
+        <dd><a href="http://sakura-editor.sourceforge.net/">サクラエディタ</a><a href="http://nicious.toypark.in/mugen/sakura_de_mugen.html">設定ファイル</a><a href="http://mugenbinran.web.fc2.com/tool_introduction.html#1">解説</a></dd>
+        <dt>SFF・AIR・SND</dt>
+        <dd><a href="http://www.geocities.jp/sffeditor/">SAEditor</a><a href="http://mugenguild.com/forum/index.php?topic=137126">Fighter Factory 3.0</a></dd>
+        <dt>デバッグ</dt>
+        <dd><a href="http://jbbs.shitaraba.net/bbs/read.cgi/game/54714/1340533542/135">窓無限の十徳ナイフ</a></dd>
+        <dt>ドット絵</dt>
+        <dd><a href="http://takabosoft.com/edge">EDGE</a><a href="http://www.fenrir-inc.com/jp/pictbear/">PictBear</a><a href="http://mugenyes.web.fc2.com/DotoEita/">MUGENドット絵板</a></dd>
+        <dt>画像の閲覧・一括編集</dt>
+        <dd><a href="http://www8.plala.or.jp/kusutaku/iview/">IrfanView</a></dd>
+        <dt>エフェクト</dt>
+        <dd><a href="http://game-hikidashi.com/">Prominence</a><a href="http://nive.jp/">NicoVisualEffects</a></dd>
+        <dt>音声加工</dt>
+        <dd><a href="http://soundengine.jp/software/soundengine/">SoundEngine</a><a href="http://soundengine.jp/software/radioline/">RadioLine</a><a href="http://www.foobar2000.org/">foobar2000</a></dd>
+      </dl>
+    </details>
+    <a href="/resources.html">本体の資料と旧メモを読む →</a>
+  </div>
+</BaseLayout>

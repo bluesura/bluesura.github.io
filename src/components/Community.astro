@@ -1,32 +1,73 @@
 ---
-const url = encodeURIComponent(Astro.url.href);
+import { contact, reportLinks } from '../lib/site.mjs';
+interface Props { title: string; page: string }
+const { title, page } = Astro.props;
+const report = reportLinks(title, page);
+const share = encodeURIComponent(report.url);
 ---
 <div class="community" data-pagefind-ignore>
-  <details>
-    <summary>ご意見・ご報告とプロフィール</summary>
+  <details class="article-report" data-title={title}>
+    <summary>この項目を報告</summary>
     <div id="survey">
-      この記事は役に立ちましたか？
-      <a href="https://docs.google.com/forms/d/1UmHOKn96QQogYHWl_WrxdYyUaeYV8gBwvec52bxjDPk/viewform">改善点を送る</a>
+      <strong>{title}</strong>
+      <p>「この条件だと動きが違った」「この説明でつまずいた」など、気づいた点を教えてください。使った本体のバージョンや、再現できる短い記述があると助かります。</p>
+      <label for="report-url">報告する箇所のURL</label>
+      <div class="report-url">
+        <textarea id="report-url" readonly rows="3" spellcheck="false">{report.url}</textarea>
+        <button type="button" hidden>URLをコピー</button>
+      </div>
+      <span role="status"></span>
+      <nav class="inline-links" aria-label="記事の報告先">
+        <a href={contact.improvement} target="_blank" rel="noopener">Google フォームに記入 ↗</a>
+        <a data-issue href={report.issue} target="_blank" rel="noopener">GitHub で公開報告 ↗</a>
+        <a data-mail href={report.mail}>メールで連絡</a>
+      </nav>
+      <p>フォームには上のURLを貼り付けてください。GitHub とメールにはURLが入ります。</p>
     </div>
-    <div id="feedback">
-      <a href="https://docs.google.com/forms/d/1dafgc1TPGiLt4h9Mx_nlikml4QxKWL8a4PkMBCOMqi8/viewform">ご意見・ご要望を送る</a>
-      <a href="https://github.com/bluesura/bluesura.github.io/commits/master/">更新履歴</a>
-    </div>
-    <div id="recruit">
-      <p>管理者　すら <a href="https://x.com/bluesura">@bluesura</a></p>
-      <p>M.U.G.E.Nのリファレンスほそぼそと更新。本サイトは「なるべくわかりやすい」と「ない情報を集める」を目標にしています。詳しい動作を調べたい場合は<a href="https://w.atwiki.jp/mugencns/pages/1.html">MUGEN CNS WIKI CHAOS@予定</a>をオススメします。</p>
-      <p>不備があれば<a href="https://github.com/bluesura/bluesura.github.io/issues">GitHub</a>・<a href="https://twitter.com/bluesura">Twitter</a>・<a href="mailto:suteadddayov@gmail.com">suteadddayov@gmail.com</a>にご報告下さい。</p>
-    </div>
-    <nav aria-label="共有">
-      <a href={'https://twitter.com/share?url=' + url}>X で共有</a>
-      <a href={'https://www.facebook.com/share.php?u=' + url}>Facebook で共有</a>
-      <a href={'https://b.hatena.ne.jp/entry/' + url}>はてなブックマーク</a>
-    </nav>
   </details>
-  {import.meta.env.PROD && <div class="advertisement">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" is:inline></script>
-    <ins class="adsbygoogle" style="display:block" data-ad-format="fluid"
-      data-ad-layout-key="-89+1m-dq+ei+hz" data-ad-client="ca-pub-9960110085246197" data-ad-slot="1427349786"></ins>
-    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </div>}
+  <div class="article-actions">
+    <nav class="inline-links" aria-label="この記事を共有">
+      <span>共有</span>
+      <a href={'https://twitter.com/share?url=' + share} target="_blank" rel="noopener">X ↗</a>
+      <a href={'https://www.facebook.com/share.php?u=' + share} target="_blank" rel="noopener">Facebook ↗</a>
+      <a href={'https://b.hatena.ne.jp/entry/' + share} target="_blank" rel="noopener">はてな ↗</a>
+    </nav>
+    <a href="#top">先頭へ ↑</a>
+  </div>
 </div>
+<script>
+  import { reportLinks } from '../lib/site.mjs';
+  const report = document.querySelector<HTMLDetailsElement>('.article-report')!;
+  const field = report.querySelector('textarea')!;
+  const page = field.defaultValue;
+  const button = report.querySelector('button')!;
+  const status = report.querySelector<HTMLElement>('[role="status"]')!;
+  function articleAnchor() {
+    // On direct navigation :target may not be set when this module runs.
+    let id: string;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
+    return id && document.getElementById(id)?.closest('article') ? id : '';
+  }
+  function updateLink() {
+    const links = reportLinks(report.dataset.title, page, articleAnchor());
+    field.value = links.url;
+    report.querySelector<HTMLAnchorElement>('[data-issue]')!.href = links.issue;
+    report.querySelector<HTMLAnchorElement>('[data-mail]')!.href = links.mail;
+    status.textContent = '';
+  }
+  window.addEventListener('pageshow', updateLink);
+  window.addEventListener('hashchange', updateLink);
+  updateLink();
+  button.hidden = false;
+  field.addEventListener('focus', () => field.select());
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      status.textContent = 'URLをコピーしました。';
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = 'URLを選択しました。端末のコピー操作を使ってください。';
+    }
+  });
+</script>

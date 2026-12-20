@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { contact, tools } from '../lib/site.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 const states = await getCollection('state-controllers');
 const groups = [
@@ -28,6 +29,13 @@ const tasks = [
         {['Pos X', '飛び道具', 'Range.X'].map(query =>
           <button type="button" data-query={query} hidden>{query} を検索</button>)}
       </div>
+      <nav class="inline-links home-shortcuts" aria-label="制作とサイト案内">
+        <a href="/Tools/cnslint.html" target="_blank" rel="noopener">CNS Lint ↗</a>
+        <a href="#tools">制作ツール</a>
+        <a href="/resources.html">公式資料・旧メモ</a>
+        <a href="#updates">更新履歴</a>
+        <a href="#contact">連絡先</a>
+      </nav>
       <h2>やりたいことから探す</h2>
       <div class="task-list">
         {tasks.map(([purpose, name, path]) => <a href={'/MUGEN/document/' + path + '.html'}>
@@ -42,40 +50,41 @@ const tasks = [
       </div>
     </section>
 
-    <section id="contact">
-      <article class="entry hentry">
-        <div class="entry-header"><h2 class="entry-title">連絡先</h2></div>
-        <ul>
-          <li><a href="https://x.com/bluesura">X (Twitter)</a></li>
-          <li><a href="mailto:suteadddayov@gmail.com">suteadddayov@gmail.com</a></li>
-        </ul>
-      </article>
-    </section>
-    
     <section id="tools">
-      <article class="entry hentry">
-        <div class="entry-header"><h2 class="entry-title">個人制作</h2></div>
-        <ul>
-          <li><a href="/Tools/cnslint.html">CNS Lint</a></li>
-          <li><a href="/Tools/emoji-art-generator.html">Emoji Art Generator</a></li>
-          <li><a href="/Tools/image-ratio-adjuster.html">Image Ratio Adjuster</a></li>
-          <li><a href="/Tools/PureCanvas.html">Pure Canvas</a></li>
-        </ul>
-      </article>
+      <div class="section-heading">
+        <h2>すらの制作ツール</h2>
+        <a href="/Tools/">使い方と関連ツール →</a>
+      </div>
+      <div class="task-list tools-list">
+        {tools.map(tool => <a href={tool.href} target="_blank" rel="noopener">
+          <strong>{tool.name} ↗</strong><span>{tool.use}</span>
+        </a>)}
+      </div>
     </section>
 
-    <section id="feedback-form">
-      <article class="entry hentry">
-        <div class="entry-header"><h2 class="entry-title">ご意見・ご要望</h2></div>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSd88pIqXSasRprkPGCCcHWAblUdVBd0C-HPS-Gii7OU02Rgqw/viewform">Google フォームを開く ↗</a>
-      </article>
+    <section id="updates">
+      <div class="section-heading">
+        <h2>更新履歴</h2>
+        <nav class="inline-links" aria-label="更新履歴の詳細">
+          <a href="https://github.com/bluesura/bluesura.github.io/commits/master/" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://github.com/bluesura/bluesura.github.io/commits/master.atom">Atom</a>
+        </nav>
+      </div>
+      <ol class="changes">
+        <li><time datetime="2026-12-20">2026.12.20</time><span>名前や用途で検索できるようにしました。<a href="/MUGEN/document/State/Helper.html#parameter-Size.XScale-3">Helper の Size.XScale</a> など、解説から記述行にも移れます。</span></li>
+        <li><time datetime="2026-12-19">2026.12.19</time><span><a href="/MUGEN/document/Lifebar/">ライフバーの19記事</a>を整理し、fight.def の設定例を追加しました。</span></li>
+        <li><time datetime="2026-12-19">2026.12.19</time><span><a href="/MUGEN/document/State/#StateDef">StateDef の5つの姿勢</a>から記入用のコードを選べるようにしました。</span></li>
+      </ol>
     </section>
 
-    <section id="improvement-form">
-      <article class="entry hentry">
-        <div class="entry-header"><h2 class="entry-title">改善点</h2></div>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSduC8DJrOCDl9ml3st4cUTmjcoE1lRxnjkHDvhSziJ5ispTuQ/viewform">Google フォームを開く ↗</a>
-      </article>
+    <section id="contact">
+      <h2>ご意見・ご報告</h2>
+      <p>記事の内容で気になるところがあれば、各記事の末尾にある「この項目を報告」から教えてください。</p>
+      <nav class="inline-links" aria-label="連絡先">
+        <a id="feedback-form" href={contact.feedback} target="_blank" rel="noopener">ご意見・ご要望 ↗</a>
+        <a id="improvement-form" href={contact.improvement} target="_blank" rel="noopener">改善点を送る ↗</a>
+        <a href="/about.html">すらのプロフィールと連絡先 →</a>
+      </nav>
     </section>
   </div>
 </BaseLayout>

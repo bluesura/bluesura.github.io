@@ -3,12 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 import sitemap from '@astrojs/sitemap';
-
-const PUBLIC_PAGES = [
-  'https://bluesura.github.io/Tools/cnslint.html',
-  'https://bluesura.github.io/Tools/image-ratio-adjuster.html',
-  'https://bluesura.github.io/Tools/emoji-art-generator.html',
-];
+import { publishedPath, tools } from './src/lib/site.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -27,6 +22,7 @@ export default defineConfig({
     },
     integrations: [starlight({
         title: 'MUGEN Reference',
+        disable404Route: true,
         social: [
             { icon: 'github', label: 'GitHub', href: 'https://github.com/bluesura/bluesura.github.io' }
         ],
@@ -39,31 +35,12 @@ export default defineConfig({
             },
         ],
 		}),sitemap({
-      customPages: PUBLIC_PAGES,
+      customPages: tools.map(tool => 'https://bluesura.github.io' + tool.href),
+      filter: url => !/\/404(?:\.html|\/)?$/.test(url),
       serialize(item) {
         const url = new URL(item.url);
-
-        // ルート (https://bluesura.github.io/) はそのまま
-        if (url.pathname === '/' || url.pathname === '') {
-          return item;
-        }
-
-        // すでに拡張子が付いているもの（.html / .xml / .txt など）はそのまま
-        if (/\.[a-z0-9]+$/i.test(url.pathname)) {
-          return item;
-        }
-
-        // console.log(url.pathname)
-        if (/\/(State|Trigger|Lifebar)$/i.test(url.pathname)) {
-            url.pathname = url.pathname.replace(/\/$/, '') + '\/';
-            item.url = url.toString();
-          return item;
-        }
-
-        // 末尾の / を削ってから .html を付ける
-        url.pathname = url.pathname.replace(/\/$/, '') + '.html';
-        item.url = url.toString();
-
+        url.pathname = publishedPath(url.pathname);
+        item.url = url.href;
         return item;
       },
     })],

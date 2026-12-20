@@ -8,7 +8,8 @@ import { catalogEntry } from '../../src/lib/mugen/catalog.mjs';
 import { copyLines, describeDefault, hasRequirementVariants } from '../../src/lib/mugen/defaults.mjs';
 import { effectiveParameters } from '../../src/lib/mugen/parameters.mjs';
 import { referenceUrl, mediaUrl, questionUrl } from '../../src/lib/mugen/links.mjs';
-import { checkArticleLinks } from './links.mjs';
+import { checkSiteLinks } from './links.mjs';
+import { tools } from '../../src/lib/site.mjs';
 import { exampleLinks, guideBody, lifebarParameters } from '../../src/lib/mugen/lifebar.mjs';
 
 function checkLifebar(rendered, source, legacy) {
@@ -50,8 +51,9 @@ function checkLifebar(rendered, source, legacy) {
 
 const manifest = readJSON('tests/mugen/baseline/manifest.json');
 for (const route of manifest.routes) assert.ok(existsSync(pathFromRoot(`dist${route}`)), `Missing route: ${route}`);
-const localReferences = checkArticleLinks(manifest.routes);
-console.log(`Resolved ${localReferences} local article links and media references.`);
+const siteRoutes = ['/index.html', '/Tools/index.html', '/resources.html', '/about.html', '/404.html'];
+const localReferences = checkSiteLinks([...manifest.routes, ...siteRoutes], tools.map(tool => tool.href));
+console.log(`Resolved ${localReferences} local links and media references including site navigation and tool return links.`);
 const common = ['IgnoreHitPause', 'Persistent'].map(name => readJSON(`src/data/common/${name}.json`));
 const catalog = readJSON('dist/MUGEN/document/catalog.json');
 const entries = new Map(catalog.map(entry => [entry.url, entry]));

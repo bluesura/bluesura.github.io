@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { contact } from '../lib/site.mjs';
+---
+<BaseLayout pageTitle="すらについて・連絡先" description="MUGEN リファレンスの管理者すらのプロフィールと、記事の誤り・改善点・ご要望の連絡先です。" url={Astro.url}>
+  <div class="site-page" id="main-inner">
+    <nav class="breadcrumb" aria-label="パンくず"><a href="/">Home</a><span>このサイトについて</span></nav>
+    <div class="profile">
+      <img src="/images/icon-128x128.png" alt="" width="72" height="72" />
+      <div><h1>すら</h1><a href="https://x.com/bluesura" target="_blank" rel="noopener">@bluesura ↗</a></div>
+    </div>
+    <p>M.U.G.E.Nのリファレンスをほそぼそと更新しています。目標は「なるべくわかりやすい」と「ない情報を集める」です。</p>
+    <h2>キャラを作るときの使い方</h2>
+    <p>良いキャラのソースコードを読む → コピペ → 記述を理解 → 自分でアレンジ。</p>
+    <p>例えば分身を作るときは、<a href="/MUGEN/document/State/Helper.html#DefaultParameter">Helper の記入用コード</a>から気になる行を選んでみてください。値を省いたらどうなるか、どの順番で読み込まれるかを調べられます。</p>
+    <p>さらに詳しい動作を調べたい場合は、<a href="https://w.atwiki.jp/mugencns/pages/1.html" target="_blank" rel="noopener">MUGEN CNS WIKI CHAOS@予定 ↗</a> もオススメします。</p>
+    <section id="contact">
+      <h2>ご意見・ご報告</h2>
+      <p>記事の誤りや環境による違いは、該当記事の末尾にある「この項目を報告」からURLを添えていただけると助かります。</p>
+      <div class="destination-list">
+        <a href={contact.improvement} target="_blank" rel="noopener"><strong>改善点を送る ↗</strong><span>わかりにくかった箇所や記載の誤りを Google フォームで伝える</span></a>
+        <a href={contact.feedback} target="_blank" rel="noopener"><strong>ご意見・ご要望 ↗</strong><span>取り上げてほしい記述やサイトへの要望を Google フォームで送る</span></a>
+        <a href={contact.issues} target="_blank" rel="noopener"><strong>GitHub Issues ↗</strong><span>報告済みの内容を調べる、公開で報告する</span></a>
+      </div>
+      <p>メールでのご連絡は <a href={'mailto:' + contact.email}>{contact.email}</a> まで。</p>
+    </section>
+    <nav class="inline-links" aria-label="すらの活動">
+      <a href="https://twitter.com/bluesura" target="_blank" rel="noopener">X（Twitter）↗</a>
+      <a href="https://www.youtube.com/channel/UCaMPKIvY7SRpjr-SbVg8Z7Q" target="_blank" rel="noopener">YouTube ↗</a>
+      <a href="/#updates">サイトの更新履歴</a>
+    </nav>
+  </div>
+</BaseLayout>

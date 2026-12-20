@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { documents, readJSON } from '../../scripts/mugen/files.mjs';
 import { catalogEntry } from '../../src/lib/mugen/catalog.mjs';
-import { fold, searchCatalog } from '../../src/lib/mugen/search.mjs';
+import { fold, searchCatalog, suggestArticles } from '../../src/lib/mugen/search.mjs';
+import { publishedPath, reportLinks } from '../../src/lib/site.mjs';
 import { exampleLinks, lifebarParameters, guideOutline } from '../../src/lib/mugen/lifebar.mjs';
 import { displaySamples, hasCode, publicCodeSamples } from '../../src/lib/mugen/normalize.mjs';
 
@@ -10,6 +11,43 @@ const common = ['IgnoreHitPause', 'Persistent'].map(name => readJSON('src/data/c
 const docs = documents();
 const catalog = docs.map(({ data, path }) => catalogEntry({ data, id: path.split('/').at(-1).replace(/\.json$/, '') }, common));
 const query = (value, kind) => searchCatalog(catalog, value, kind);
+
+test('published URLs distinguish section indexes from individual HTML files', () => {
+  for (const path of ['/', '/Tools/', '/MUGEN/document/State/', '/MUGEN/document/Trigger/', '/MUGEN/document/Lifebar/']) {
+    assert.equal(publishedPath(path), path);
+    assert.equal(publishedPath(path.slice(0, -1)), path);
+  }
+  for (const path of [...catalog.map(entry => entry.url), '/about.html', '/resources.html', '/Tools/cnslint.html']) {
+    assert.equal(publishedPath(path), path);
+    assert.equal(publishedPath(path.replace(/\.html$/, '/')), path);
+  }
+});
+
+test('reports share the selected article anchor and omit old fragments and query strings', () => {
+  const page = 'https://bluesura.github.io/MUGEN/document/State/Helper.html';
+  const title = 'Helper & State';
+  const links = reportLinks(title, page + '?q=private#stale', 'parameter-Size.XScale-3');
+  assert.equal(links.url, page + '#parameter-Size.XScale-3');
+  for (const [href, key] of [[links.issue, 'title'], [links.mail, 'subject']]) {
+    const params = new URL(href).searchParams;
+    assert.equal(params.get(key), '記事の報告「' + title + '」');
+    assert.equal(params.get('body').split('\n')[0], links.url);
+  }
+  assert.equal(reportLinks(title, page + '#survey').url, page);
+});
+
+test('404 suggestions use real article URLs within the requested section', () => {
+  const suggest = path => suggestArticles(catalog, '/MUGEN/document/' + path);
+  assert.equal(suggest('state/hitoverride.htm')[0].url, '/MUGEN/document/State/HitOverRide.html');
+  assert.equal(suggest('Trigger/Pos%20X.html')[0].name, 'PosX');
+  assert.equal(suggest('Trigger/time/')[0].name, 'Time');
+  assert.equal(suggest('Lifebar/time.html')[0].name, '[Time]');
+  assert.ok(suggest('State/hit').length <= 3);
+  assert.ok(suggest('Trigger/Helper').every(item => item.kind === 'trigger'));
+  for (const path of ['Lifebar/Helper', 'State/index.html', 'State/%', 'State/%2FHitDef', 'Other/Time']) {
+    assert.deepEqual(suggest(path), []);
+  }
+});
 
 test('fight.def links distinguish components, team members and the spelling of old anchors', () => {
   const bar = title => docs.find(d => d.data.title === title).data;

@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const editions = [
+  ['1.1b1', '1.1 Beta 1'],
+  ['1.1a4', '1.1 Alpha 4'],
+  ['1.0', '1.0'],
+  ['2002.04.14', '2002.04.14'],
+];
+const manuals = [
+  ['mugen.html', '目次'],
+  ['cns.html', 'CNS'],
+  ['sctrls.html', 'State'],
+  ['trigger.html', 'Trigger'],
+];
+const archive = '/MUGEN/document/Official/';
+---
+<BaseLayout pageTitle="資料室" description="Elecbyte の MUGEN 同梱資料をバージョン別に読み比べるための入口と、すらの旧メモをまとめました。" url={Astro.url}>
+  <div id="main-inner" class="site-page">
+    <nav class="breadcrumb" aria-label="パンくず"><a href="/">Home</a><span>資料室</span></nav>
+    <h1>資料室</h1>
+    <p>記事と原文を見比べたいときは、使っている本体のバージョンを選んでください。保存資料は別タブで開きます。</p>
+    <section id="mugen">
+      <h2>Elecbyte MUGEN の同梱資料</h2>
+      <p class="site-note">英語の原文です。本体の挙動と記載が違う場合は、各記事の「仕様・注意点」も参照してください。</p>
+      <div class="editions">
+        {editions.map(([dir, label]) => <section>
+          <h3>{label}</h3>
+          <nav class="inline-links" aria-label={'MUGEN ' + label}>
+            {manuals.map(([file, title]) =>
+              <a href={archive + dir + '/' + file} target="_blank" rel="noopener" aria-label={label + ' ' + title}>{title}</a>)}
+            <a href={archive + dir + (dir === '2002.04.14' ? '/updates.txt' : '/history.html')}
+               target="_blank" rel="noopener" aria-label={label + ' 変更履歴'}>変更履歴</a>
+          </nav>
+        </section>)}
+      </div>
+    </section>
+    <section id="notes">
+      <h2>すらの旧メモ・設定資料</h2>
+      <div class="destination-list">
+        <a href="/MUGEN/memo/mugen-sfalse-bottom.htm" target="_blank" rel="noopener"><strong>SFalse と bottom ↗</strong><span>式を評価できないときの挙動と警告について</span></a>
+        <a href="/MUGEN/document/Other/mugen.cfg.html" target="_blank" rel="noopener"><strong>mugen.cfg ↗</strong><span>本体設定の記述と各項目のコメント</span></a>
+        <a href="/MUGEN/document/Other/mugen.html" target="_blank" rel="noopener"><strong>mugen.exe の設定例 ↗</strong><span>オプションや画面設定を含む別の記述例</span></a>
+      </div>
+      <p class="site-note">保存当時の内容です。ページの表題やリンクに古いものが残っています。</p>
+    </section>
+    <section id="ikemen">
+      <h2>IKEMEN GO</h2>
+      <p>IKEMEN GO で制作する場合は、<a href="https://github.com/ikemen-engine/Ikemen-GO" target="_blank" rel="noopener">IKEMEN GO プロジェクト ↗</a>の資料を参照してください。</p>
+    </section>
+    <details class="legacy-links">
+      <summary>旧サイトの本体リンクと「ikemen」フォルダーの保存資料</summary>
+      <p>「ikemen」フォルダーの <a href={archive + 'ikemen/readme.txt'} target="_blank" rel="noopener">README ↗</a> には Elecbyte の MUGEN 2002.04.14 と記載されています。IKEMEN GO への適用は未確認です。</p>
+      <nav class="inline-links" aria-label="旧フォルダー内の資料">
+        {manuals.map(([file, title]) => <a href={archive + 'ikemen/' + file} target="_blank" rel="noopener">{title} ↗</a>)}
+      </nav>
+      <p>旧サイトからの外部リンクには、移転・閉鎖されたものがあります。</p>
+      <nav class="inline-links" aria-label="以前の本体リンク">
+        <a href="http://www.elecbyte.com/mugen">M.U.G.E.N</a>
+        <a href="http://network.mugenguild.com/justnopoint/1.0docs/mugen.html">M.U.G.E.N 1.0 / 1.1b</a>
+        <a href="http://mug3.anikipedia.com/mugen.htm">M.U.G.E.N 1.1</a>
+        <a href="https://www64.atwiki.jp/ikemen_wiki/pages/4.html">I.K.E.M.E.N</a>
+      </nav>
+    </details>
+  </div>
+</BaseLayout>

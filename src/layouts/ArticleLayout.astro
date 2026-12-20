@@ -58,6 +58,7 @@ const contentBasePath = entry.collection === 'state-controllers' ? 'State' : 'Tr
 ---
 
 <BaseLayout
+  article
   pageTitle={family}
   pageSubtitle={isStateDef ? 'Type = ' + content.state : content.state || content.trigger}
   description={content.description?.replace(/<[^>]*>?/gm, '') || content.summary?.replace(/<[^>]*>?/gm, '')}

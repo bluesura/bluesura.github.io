@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout pageTitle="404 ページが見つかりません" description="MUGEN リファレンスの索引と分野別一覧からお探しの記事を見つけられます。" url={Astro.url} noindex>
+  <div class="site-page missing-page" id="main-inner">
+    <p class="error-code">404</p>
+    <h1>ページが見つかりません</h1>
+    <p>リンクが古いか、ファイル名の大文字・小文字が違うかもしれません。</p>
+    <section id="suggestions" hidden>
+      <h2>お探しの記事はこちらですか？</h2>
+      <div class="destination-list"></div>
+    </section>
+    <button class="primary-link" type="button" data-query="" hidden>名前・用途から検索する</button>
+    <h2>分野別の一覧から探す</h2>
+    <nav class="task-list" aria-label="リファレンスを探す">
+      <a href="/MUGEN/document/State/#Controllers"><strong>State</strong><span>動作の指定</span></a>
+      <a href="/MUGEN/document/State/#StateDef"><strong>StateDef</strong><span>姿勢の設定</span></a>
+      <a href="/MUGEN/document/Trigger/"><strong>Trigger</strong><span>条件の判定</span></a>
+      <a href="/MUGEN/document/Lifebar/"><strong>Lifebar</strong><span>試合画面の設定</span></a>
+    </nav>
+    <p><a href="/">← トップに戻る</a></p>
+  </div>
+</BaseLayout>

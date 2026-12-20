@@ -22,6 +22,9 @@ const links = [...Array(lines.length - params.length), ...params.map((p, i) => {
     </>}
     <p class="supplement">省略時の挙動や条件はコメントに残しています。行を選ぶと項目の解説へ戻れます。</p>
     <CodeBlock label="CNS ・ 記入用" lines={lines} links={links} editable />
+    <p class="supplement" data-pagefind-ignore>
+      ファイルに保存したら、<a href="/Tools/cnslint.html" target="_blank" rel="noopener">CNS Lint で記述をチェック ↗</a>
+    </p>
   </div>
 </section>
 <hr>

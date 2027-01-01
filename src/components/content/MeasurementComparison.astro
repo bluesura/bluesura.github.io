@@ -1,0 +1,46 @@
+---
+import { measurementModel } from '../../lib/mugen/measurement.mjs';
+import '../../styles/measurement.css';
+
+interface Props {
+  title: string;
+  measurement: {
+    fields: string[];
+    focus: number | null;
+    runs: { name: string; points: [number, ...(number | null)[]][] }[];
+  };
+}
+
+const { title, measurement } = Astro.props;
+const model = measurementModel(measurement);
+---
+<section aria-label={title}>
+  <h3>{title}</h3>
+  <div data-measurement={JSON.stringify(model)}></div>
+  <details>
+    <summary>全ステップの値を表で見る</summary>
+    <div class="measurement-table">
+      <table>
+        <thead>
+          <tr><th scope="col">試行</th><th scope="col">ステップ</th>
+            {model.fields.map(field => <th scope="col">{field}</th>)}</tr>
+        </thead>
+        <tbody>
+          {model.runs.map(run => run.points.map(point =>
+            <tr><th scope="row">{run.name}</th>{point.map(v => <td>{v ?? '未測定'}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<style>
+  .measurement-table { overflow-x: auto; font-variant-numeric: tabular-nums; }
+  td { text-align: right; }
+</style>
+<script>
+  import { mountComparison } from '../../lib/mugen/measurement.mjs';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-measurement]')) {
+    mountComparison(root, JSON.parse(root.dataset.measurement!));
+  }
+</script>

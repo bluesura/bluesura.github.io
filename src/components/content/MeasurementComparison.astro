@@ -1,9 +1,19 @@
 ---
 import { measurementModel } from '../../lib/mugen/measurement.mjs';
+import { conditionModel, conditionResult } from '../../lib/mugen/condition-comparison.mjs';
 import '../../styles/measurement.css';
+import '../../styles/condition-comparison.css';
 
 interface Props {
   title: string;
+  condition?: {
+    trigger: string;
+    operator: 'equal' | 'atLeast' | 'atMost' | 'multiple';
+    min: number;
+    max: number;
+    initial: number;
+    context: string | null;
+  };
   measurement: {
     fields: string[];
     focus: number | null;
@@ -11,12 +21,17 @@ interface Props {
   };
 }
 
-const { title, measurement } = Astro.props;
+const { title, measurement, condition } = Astro.props;
 const model = measurementModel(measurement);
+const rule = condition === undefined ? null : conditionModel(model, condition);
+const example = rule && conditionResult(model, rule, 0, String(rule.initial));
 ---
 <section aria-label={title}>
   <h3>{title}</h3>
-  <div data-measurement={JSON.stringify(model)}></div>
+  <div data-measurement={JSON.stringify(model)} data-condition={rule ? JSON.stringify(rule) : undefined}>
+    {example && <p>使用例　<code>{example.code}</code></p>}
+  </div>
+  {rule && <p>測定値に条件式を当てはめた結果です。条件式の実行確認は含みません。</p>}
   <details>
     <summary>全ステップの値を表で見る</summary>
     <div class="measurement-table">
@@ -40,7 +55,10 @@ const model = measurementModel(measurement);
 </style>
 <script>
   import { mountComparison } from '../../lib/mugen/measurement.mjs';
+  import { mountCondition } from '../../lib/mugen/condition-comparison.mjs';
   for (const root of document.querySelectorAll<HTMLElement>('[data-measurement]')) {
-    mountComparison(root, JSON.parse(root.dataset.measurement!));
+    const model = JSON.parse(root.dataset.measurement!);
+    if (root.dataset.condition) mountCondition(root, model, JSON.parse(root.dataset.condition));
+    else mountComparison(root, model);
   }
 </script>
